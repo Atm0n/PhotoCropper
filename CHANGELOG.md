@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-02
+
 ### Added
 - **Offline photo gallery in the app**: the start screen has a fourth card, **Create offline gallery**. It opens its own window, apart from projects: choose a photo folder, check the title (the folder's name by default) and how many albums and photos it holds, then create `gallery.html` in it. When it's done, buttons open the gallery or the folder. The Help window describes it.
 - **Gallery albums nest and adapt**: subfolders appear inside their parent album and can be expanded or collapsed. Card size follows how many albums there are (big cards for a few, smaller ones for many), and a switch shows the albums as covers or as a compact list. Inside an album there is a breadcrumb trail and a collapsible album sidebar, which becomes a slide-in menu on phones. A theme menu (Automatic, Light, Dark) follows the computer's setting by default. The page remembers these choices.
