@@ -56,6 +56,29 @@ public sealed class ProjectProcessorTests : IDisposable
     }
 
     [Fact]
+    public void RunShouldNamePhotosAfterTheProjectUnlessAPatternIsGivenAndRenameEarlierOnes()
+    {
+        using var console = new TestConsole();
+        ProjectProcessor.Run(Options(PipelineStage.All, _inbox), _project, console);
+
+        string finalDir = ProjectWorkspaceService.GetFinalDirectory(_project);
+        Directory.GetFiles(finalDir).Select(Path.GetFileName).Order()
+            .ShouldAllBe(name => System.Text.RegularExpressions.Regex.IsMatch(name!, @"^Album_[123] (BW|Sepia|Colour)_\d+_00[12]\.png$"));
+
+        // --pattern given: the photos already exported take it, without being rendered again.
+        var options = Options();
+        options.FileNamePattern = "{original}_{index}";
+        options.FileNamePatternSpecified = true;
+        var result = ProjectProcessor.Run(options, _project, console);
+
+        result.FinalsWritten.ShouldBe(0);
+        var session = ProjectWorkspaceService.LoadSession(_project)!;
+        string scan = Path.GetFileNameWithoutExtension(session.Scans.Single().RelativePath);
+        Directory.GetFiles(finalDir).Select(Path.GetFileName).Order().ShouldBe([$"{scan}_1.png", $"{scan}_2.png"]);
+        session.Photos.ShouldAllBe(p => p.Final!.IsUnchangedOnDisk(_project));
+    }
+
+    [Fact]
     public void RunAgainShouldKeepSavedBoxesAndWriteNothingNew()
     {
         using var console = new TestConsole();
