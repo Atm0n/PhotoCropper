@@ -1,5 +1,6 @@
 using PhotoCropper.Cli.Models;
 using PhotoCropper.OfflineAlbumCreator;
+using PhotoCropper.OfflineAlbumCreator.Models;
 using Spectre.Console;
 
 namespace PhotoCropper.Cli.Services;
@@ -18,10 +19,13 @@ internal static class GalleryProcessor
         ArgumentNullException.ThrowIfNull(options);
         string folder = options.GalleryDirectory ?? throw new ArgumentException("No gallery folder given.", nameof(options));
 
+        // Built again without --style, a gallery keeps its look.
+        GalleryStyle style = options.GalleryStyle ?? GalleryBuilder.ExistingStyle(folder) ?? GalleryStyle.Classic;
+
         GalleryResult result;
         try
         {
-            result = GalleryBuilder.Build(folder, options.GalleryTitle);
+            result = GalleryBuilder.Build(folder, options.GalleryTitle, style);
         }
         catch (DirectoryNotFoundException)
         {
@@ -35,7 +39,7 @@ internal static class GalleryProcessor
         }
 
         AnsiConsole.MarkupLine($"[green]Gallery written:[/] {Markup.Escape(result.OutputPath)}");
-        AnsiConsole.MarkupLine($"{result.AlbumCount} albums, {result.PhotoCount} photos.");
+        AnsiConsole.MarkupLine($"{result.AlbumCount} albums, {result.PhotoCount} photos, {style} style.");
         if (result.PhotoCount == 0)
         {
             AnsiConsole.MarkupLine("[bold yellow]Warning:[/] No photos found (JPEG, PNG, WebP, GIF, AVIF or BMP).");

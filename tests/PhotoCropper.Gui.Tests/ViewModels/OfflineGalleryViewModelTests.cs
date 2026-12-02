@@ -1,4 +1,6 @@
 using PhotoCropper.Gui.ViewModels;
+using PhotoCropper.OfflineAlbumCreator;
+using PhotoCropper.OfflineAlbumCreator.Models;
 using PhotoCropper.TestHelpers;
 
 namespace PhotoCropper.Gui.Tests.ViewModels;
@@ -96,6 +98,23 @@ public sealed class OfflineGalleryViewModelTests : IDisposable
         vm.OpenGalleryCommand.Execute(null);
         vm.OpenFolderCommand.Execute(null);
         _host.Opened.ShouldBe([gallery, _folder]);
+    }
+
+    [Fact]
+    public async Task TheChosenLookShouldBeKeptWhenTheGalleryIsCreatedAgain()
+    {
+        var vm = new OfflineGalleryViewModel(_host);
+        await vm.LoadFolderAsync(_folder);
+        vm.IsClassicStyle.ShouldBeTrue("classic is the default look");
+
+        vm.IsAlbumStyle = true;
+        await vm.CreateCommand.ExecuteAsync(null);
+        GalleryBuilder.ExistingStyle(_folder).ShouldBe(GalleryStyle.Album);
+
+        var again = new OfflineGalleryViewModel(_host);
+        await again.LoadFolderAsync(_folder);
+        again.Style.ShouldBe(GalleryStyle.Album, "the folder's gallery already has that look");
+        again.IsClassicStyle.ShouldBeFalse();
     }
 
     [Fact]

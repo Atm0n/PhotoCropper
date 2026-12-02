@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhotoCropper.Gui.Services;
 using PhotoCropper.OfflineAlbumCreator;
+using PhotoCropper.OfflineAlbumCreator.Models;
 
 namespace PhotoCropper.Gui.ViewModels;
 
@@ -37,6 +38,25 @@ internal sealed partial class OfflineGalleryViewModel(IOfflineGalleryHost host) 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     public partial string Title { get; set; } = string.Empty;
+
+    /// <summary>How the page looks. A folder that already has a gallery starts with its style, so creating it again keeps its look.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsClassicStyle), nameof(IsAlbumStyle))]
+    public partial GalleryStyle Style { get; set; }
+
+    /// <summary>The Classic choice is picked (a radio button's two-way binding: picking the other one clears it).</summary>
+    public bool IsClassicStyle
+    {
+        get => Style == GalleryStyle.Classic;
+        set { if (value) Style = GalleryStyle.Classic; }
+    }
+
+    /// <summary>The Photo album choice is picked.</summary>
+    public bool IsAlbumStyle
+    {
+        get => Style == GalleryStyle.Album;
+        set { if (value) Style = GalleryStyle.Album; }
+    }
 
     /// <summary>What the folder holds: "5 albums · 120 photos", or that it has none.</summary>
     [ObservableProperty]
@@ -89,6 +109,8 @@ internal sealed partial class OfflineGalleryViewModel(IOfflineGalleryHost host) 
         Warning = string.Empty;
         _photoCount = 0;
 
+        if (GalleryBuilder.ExistingStyle(folder) is { } existing) Style = existing;
+
         if (!_titleEdited)
         {
             _settingDefaultTitle = true;
@@ -127,11 +149,12 @@ internal sealed partial class OfflineGalleryViewModel(IOfflineGalleryHost host) 
     {
         string folder = Folder;
         string title = Title.Trim();
+        GalleryStyle style = Style;
         ErrorMessage = string.Empty;
         IsBusy = true;
         try
         {
-            var result = await Task.Run(() => GalleryBuilder.Build(folder, title));
+            var result = await Task.Run(() => GalleryBuilder.Build(folder, title, style));
             GalleryPath = result.OutputPath;
             ResultMessage = LocalizationService.Format(ResourceKeys.MsgGalleryCreated,
                 "Gallery created: {0} albums, {1} photos. Share the whole folder; your family opens {2} in any browser. Create it again after adding or removing photos.",

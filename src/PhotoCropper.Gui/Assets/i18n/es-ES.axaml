@@ -69,6 +69,11 @@
 	<sys:String x:Key="LblGalleryNoFolder">No se ha elegido ninguna carpeta</sys:String>
 	<sys:String x:Key="LblGalleryTitle">Título</sys:String>
 	<sys:String x:Key="TipGalleryTitle">Se muestra arriba de la galería. Por defecto, el nombre de la carpeta.</sys:String>
+	<sys:String x:Key="LblGalleryStyle">Aspecto</sys:String>
+	<sys:String x:Key="RadGalleryStyleClassic">Clásico</sys:String>
+	<sys:String x:Key="TipGalleryStyleClassic">Tarjetas sencillas sobre una página clara u oscura.</sys:String>
+	<sys:String x:Key="RadGalleryStyleAlbum">Álbum de fotos</sys:String>
+	<sys:String x:Key="TipGalleryStyleAlbum">Los álbumes como tapas de tela y las fotos como copias con borde blanco.</sys:String>
 	<sys:String x:Key="BtnChooseFolder">Elegir…</sys:String>
 	<sys:String x:Key="BtnCreateGallery">Crear galería</sys:String>
 	<sys:String x:Key="BtnOpenGallery">Abrir galería</sys:String>

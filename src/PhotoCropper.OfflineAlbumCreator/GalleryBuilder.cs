@@ -20,16 +20,23 @@ public static class GalleryBuilder
 {
     public const string DefaultFileName = "gallery.html";
 
-    private const string TemplateResource = "PhotoCropper.OfflineAlbumCreator.gallery.html";
+    private const string TemplateResourcePrefix = "PhotoCropper.OfflineAlbumCreator.gallery-";
     private const string DataPlaceholder = "/*DATA*/null";
+
+    /// <summary>Every page says which style it is, in its head: <c>&lt;meta name="gallery-style" content="album"&gt;</c>.</summary>
+    private const string StyleMarker = "<meta name=\"gallery-style\" content=\"";
+
+    /// <summary>How much of an existing page is read to find its style; the marker is in its head.</summary>
+    private const int StyleMarkerSearchLength = 4096;
 
     /// <summary>Scans <paramref name="root"/> and writes the gallery page into it, replacing an earlier one.</summary>
     /// <param name="root">The folder whose subfolders become albums.</param>
     /// <param name="title">The gallery's title; the folder's name when null or blank.</param>
+    /// <param name="style">How the page looks.</param>
     /// <param name="fileName">The page's file name, written inside <paramref name="root"/>.</param>
     /// <exception cref="DirectoryNotFoundException">The folder doesn't exist.</exception>
-    public static GalleryResult Build(string root, string? title = null, string fileName = DefaultFileName) =>
-        Write(Scan(root, title), fileName);
+    public static GalleryResult Build(string root, string? title = null, GalleryStyle style = GalleryStyle.Classic, string fileName = DefaultFileName) =>
+        Write(Scan(root, title), style, fileName);
 
     /// <summary>Finds the albums and photos in <paramref name="root"/> without writing anything.</summary>
     /// <param name="root">The folder whose subfolders become albums.</param>
@@ -50,13 +57,15 @@ public static class GalleryBuilder
 
     /// <summary>Writes the page for <paramref name="content"/> into its root folder, replacing an earlier one.</summary>
     /// <param name="content">What to show, from <see cref="Scan"/> (possibly changed since).</param>
+    /// <param name="style">How the page looks.</param>
     /// <param name="fileName">The page's file name, written inside the root folder.</param>
-    public static GalleryResult Write(GalleryContent content, string fileName = DefaultFileName)
+    public static GalleryResult Write(GalleryContent content, GalleryStyle style = GalleryStyle.Classic, string fileName = DefaultFileName)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        if (!Enum.IsDefined(style)) throw new ArgumentOutOfRangeException(nameof(style), style, "Unknown gallery style.");
 
-        string html = LoadTemplate().Replace(DataPlaceholder, ToJson(content), StringComparison.Ordinal);
+        string html = LoadTemplate(style).Replace(DataPlaceholder, ToJson(content), StringComparison.Ordinal);
         string outputPath = Path.GetFullPath(Path.Combine(content.Root, fileName));
         File.WriteAllText(outputPath, html, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
@@ -68,6 +77,39 @@ public static class GalleryBuilder
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
         return new DirectoryInfo(Path.GetFullPath(root)).Name;
+    }
+
+    /// <summary>
+    /// The style of the gallery page already in <paramref name="root"/>, so building it again can keep its look;
+    /// null when there is none, or it can't be read or doesn't say.
+    /// </summary>
+    public static GalleryStyle? ExistingStyle(string root, string fileName = DefaultFileName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(root);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+
+        string path = Path.Combine(root, fileName);
+        string head;
+        try
+        {
+            if (!File.Exists(path)) return null;
+            using var reader = new StreamReader(path);
+            var buffer = new char[StyleMarkerSearchLength];
+            head = new string(buffer, 0, reader.ReadBlock(buffer, 0, buffer.Length));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+
+        int start = head.IndexOf(StyleMarker, StringComparison.Ordinal);
+        if (start < 0) return null;
+        start += StyleMarker.Length;
+        int end = head.IndexOf('"', start, StringComparison.Ordinal);
+        if (end < 0) return null;
+        return Enum.TryParse(head.AsSpan(start, end - start), ignoreCase: true, out GalleryStyle style) && Enum.IsDefined(style)
+            ? style
+            : null;
     }
 
     private static string ToJson(GalleryContent content)
@@ -95,10 +137,11 @@ public static class GalleryBuilder
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
-    private static string LoadTemplate()
+    private static string LoadTemplate(GalleryStyle style)
     {
-        using Stream stream = typeof(GalleryBuilder).Assembly.GetManifestResourceStream(TemplateResource)
-            ?? throw new InvalidOperationException($"The gallery template ({TemplateResource}) is missing from the program.");
+        string resource = TemplateResourcePrefix + (style == GalleryStyle.Album ? "album" : "classic") + ".html";
+        using Stream stream = typeof(GalleryBuilder).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"The gallery template ({resource}) is missing from the program.");
         using var reader = new StreamReader(stream);
         string template = reader.ReadToEnd();
         if (!template.Contains(DataPlaceholder, StringComparison.Ordinal))

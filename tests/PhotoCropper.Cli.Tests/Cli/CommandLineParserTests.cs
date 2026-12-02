@@ -87,15 +87,16 @@ public sealed class CommandLineParserTests
     }
 
     [Fact]
-    public void CommandLineParserGalleryShouldTakeItsFolderAndTitle()
+    public void CommandLineParserGalleryShouldTakeItsFolderTitleAndStyle()
     {
-        string[] args = ["--gallery", "D:\\Fotos\\Família", "--title", "Fotos de família"];
+        string[] args = ["--gallery", "D:\\Fotos\\Família", "--title", "Fotos de família", "--style", "Album"];
 
         var options = CommandLineParser.Parse(args);
 
         options.GalleryDirectory.ShouldBe("D:\\Fotos\\Família");
         options.GalleryTitle.ShouldBe("Fotos de família");
-        options.Inputs.ShouldBeEmpty("the folder and title are values, not scans");
+        options.GalleryStyle.ShouldBe(PhotoCropper.OfflineAlbumCreator.Models.GalleryStyle.Album);
+        options.Inputs.ShouldBeEmpty("the folder, title and style are values, not scans");
     }
 
     [Fact]

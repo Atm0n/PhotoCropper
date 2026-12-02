@@ -6,9 +6,10 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
-	<!-- The gallery page; "/*DATA*/null" in it is replaced by the album list. -->
+	<!-- The gallery pages, one per GalleryStyle; "/*DATA*/null" in them is replaced by the album list. -->
 	<ItemGroup>
-		<EmbeddedResource Include="templates\template1.html" LogicalName="PhotoCropper.OfflineAlbumCreator.gallery.html" />
+		<EmbeddedResource Include="templates\classic.html" LogicalName="PhotoCropper.OfflineAlbumCreator.gallery-classic.html" />
+		<EmbeddedResource Include="templates\album.html" LogicalName="PhotoCropper.OfflineAlbumCreator.gallery-album.html" />
 	</ItemGroup>
 
 	<ItemGroup>

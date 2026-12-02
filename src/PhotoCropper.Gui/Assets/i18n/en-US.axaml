@@ -69,6 +69,11 @@
 	<sys:String x:Key="LblGalleryNoFolder">No folder chosen</sys:String>
 	<sys:String x:Key="LblGalleryTitle">Title</sys:String>
 	<sys:String x:Key="TipGalleryTitle">Shown at the top of the gallery. By default, the folder's name.</sys:String>
+	<sys:String x:Key="LblGalleryStyle">Look</sys:String>
+	<sys:String x:Key="RadGalleryStyleClassic">Classic</sys:String>
+	<sys:String x:Key="TipGalleryStyleClassic">Plain cards on a light or dark page.</sys:String>
+	<sys:String x:Key="RadGalleryStyleAlbum">Photo album</sys:String>
+	<sys:String x:Key="TipGalleryStyleAlbum">Albums as cloth album covers, photos as white-bordered prints.</sys:String>
 	<sys:String x:Key="BtnChooseFolder">Choose…</sys:String>
 	<sys:String x:Key="BtnCreateGallery">Create gallery</sys:String>
 	<sys:String x:Key="BtnOpenGallery">Open gallery</sys:String>

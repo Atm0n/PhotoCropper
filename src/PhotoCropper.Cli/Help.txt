@@ -4,13 +4,15 @@ Usage:
   PhotoCropperCli <scans...> [options]                     scan files or folders
   PhotoCropperCli --project <folder> [scans...] [options]  an app project
   PhotoCropperCli --wizard                                 guided setup
-  PhotoCropperCli --gallery <folder> [--title "Title"]     offline photo gallery
+  PhotoCropperCli --gallery <folder> [--title "Title"] [--style album]   offline photo gallery
 
 Sharing:
   --gallery <folder>      Write gallery.html into the folder: every folder with photos becomes an
                           album. Share the whole folder; family open gallery.html in any browser,
                           offline. Run it again after adding or removing photos.
   --title <text>          The gallery's title (default: the folder's name)
+  --style <style>         classic: plain cards; album: album covers and photo prints
+                          (default: the style the folder's gallery already has, else classic)
 
 Where things go:
   --project <folder>      Work on a PhotoCropper project (created if missing): new scans are added,

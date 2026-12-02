@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PhotoCropper.OfflineAlbumCreator.Models;
 
 namespace PhotoCropper.OfflineAlbumCreator.Tests;
 
@@ -145,6 +146,29 @@ public sealed class GalleryBuilderTests : IDisposable
         var result = GalleryBuilder.Write(renamed);
 
         ReadAlbums(result.OutputPath)[0].Name.ShouldBe("Beach holidays");
+    }
+
+    [Fact]
+    public void BuildShouldWriteTheClassicPageUnlessAnotherStyleIsChosen()
+    {
+        Touch("a.jpg");
+
+        var classic = GalleryBuilder.Build(_root);
+        GalleryBuilder.ExistingStyle(_root).ShouldBe(GalleryStyle.Classic);
+
+        GalleryBuilder.Build(_root, style: GalleryStyle.Album);
+        GalleryBuilder.ExistingStyle(_root).ShouldBe(GalleryStyle.Album);
+        ReadAlbums(classic.OutputPath).Count.ShouldBe(1, "both styles carry the same album list");
+    }
+
+    [Fact]
+    public void ExistingStyleShouldBeNullWithoutARecognisablePage()
+    {
+        GalleryBuilder.ExistingStyle(_root).ShouldBeNull("there is no page yet");
+
+        File.WriteAllText(Path.Combine(_root, GalleryBuilder.DefaultFileName), "<html><head><title>Mine</title></head></html>");
+
+        GalleryBuilder.ExistingStyle(_root).ShouldBeNull("a page of the user's own says no style");
     }
 
     [Fact]

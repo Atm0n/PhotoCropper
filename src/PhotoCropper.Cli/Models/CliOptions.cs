@@ -30,6 +30,9 @@ internal sealed class CliOptions
 
     /// <summary>--title: the gallery's title (default: the folder's name).</summary>
     public string? GalleryTitle { get; set; }
+
+    /// <summary>--style: how the gallery page looks; null keeps the style of the page already in the folder (classic for a new one).</summary>
+    public PhotoCropper.OfflineAlbumCreator.Models.GalleryStyle? GalleryStyle { get; set; }
     public string? OutputDirectory { get; set; }
     public string Format { get; set; } = "JPEG";
     public int JpegQuality { get; set; } = 100;

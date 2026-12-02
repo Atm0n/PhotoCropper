@@ -69,6 +69,11 @@
 	<sys:String x:Key="LblGalleryNoFolder">No s'ha triat cap carpeta</sys:String>
 	<sys:String x:Key="LblGalleryTitle">Títol</sys:String>
 	<sys:String x:Key="TipGalleryTitle">Es mostra a dalt de la galeria. Per defecte, el nom de la carpeta.</sys:String>
+	<sys:String x:Key="LblGalleryStyle">Aspecte</sys:String>
+	<sys:String x:Key="RadGalleryStyleClassic">Clàssic</sys:String>
+	<sys:String x:Key="TipGalleryStyleClassic">Targetes senzilles sobre una pàgina clara o fosca.</sys:String>
+	<sys:String x:Key="RadGalleryStyleAlbum">Àlbum de fotos</sys:String>
+	<sys:String x:Key="TipGalleryStyleAlbum">Els àlbums com a tapes de tela i les fotos com a còpies amb vora blanca.</sys:String>
 	<sys:String x:Key="BtnChooseFolder">Triar…</sys:String>
 	<sys:String x:Key="BtnCreateGallery">Crear galeria</sys:String>
 	<sys:String x:Key="BtnOpenGallery">Obrir la galeria</sys:String>
