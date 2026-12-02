@@ -2,9 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Scanning;
 using PhotoCropper.Gui.Services;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui.Dialogs;
 

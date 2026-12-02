@@ -1,10 +1,10 @@
+using System.Net;
+using System.Security.Cryptography;
 using OpenCvSharp;
 using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
-using System.Net;
-using System.Security.Cryptography;
 
 namespace PhotoCropper.Core.Tests.Extraction;
 

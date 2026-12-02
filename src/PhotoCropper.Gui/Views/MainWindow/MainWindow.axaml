@@ -1,112 +1,127 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:gui="using:PhotoCropper.Gui"
-        xmlns:stages="using:PhotoCropper.Gui.Views.Stages"
-        xmlns:controls="using:PhotoCropper.Gui.Controls"
-        xmlns:vm="using:PhotoCropper.Gui.ViewModels"
-        xmlns:overlays="using:PhotoCropper.Gui.Views.Overlays"
-		WindowState="Maximized"
-		MinWidth="1200"
-		MinHeight="650"
-        x:Class="PhotoCropper.Gui.MainWindow"
-		Background="{DynamicResource AppBackgroundBrush}"
-		Foreground="{DynamicResource AppTextPrimaryBrush}"
-        Title="{DynamicResource AppTitle}"
-        Icon="avares://PhotoCropper.Gui/Assets/app_icon.png"
-        DragDrop.AllowDrop="True">
+				xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+				xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+				xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+				xmlns:gui="using:PhotoCropper.Gui"
+				xmlns:stages="using:PhotoCropper.Gui.Views.Stages"
+				xmlns:controls="using:PhotoCropper.Gui.Controls"
+				xmlns:vm="using:PhotoCropper.Gui.ViewModels"
+				xmlns:overlays="using:PhotoCropper.Gui.Views.Overlays"
+				WindowState="Maximized"
+				MinWidth="1200"
+				MinHeight="650"
+				x:Class="PhotoCropper.Gui.MainWindow"
+				Background="{DynamicResource AppBackgroundBrush}"
+				Foreground="{DynamicResource AppTextPrimaryBrush}"
+				Title="{DynamicResource AppTitle}"
+				Icon="avares://PhotoCropper.Gui/Assets/app_icon.png"
+				DragDrop.AllowDrop="True">
 
 	<Window.Styles>
 		<!-- Stage bar steps; the current step gets the "active" class. DynamicResource follows theme changes. -->
 		<Style Selector="Button.stageStep">
-			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}"/>
-			<Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
-			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+			<Setter Property="BorderThickness" Value="1" />
 		</Style>
 		<Style Selector="Button.stageStep.active">
-			<Setter Property="Background" Value="{DynamicResource AppButtonAccentBrush}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppButtonAccentTextBrush}"/>
-			<Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}"/>
-			<Setter Property="FontWeight" Value="Bold"/>
+			<Setter Property="Background" Value="{DynamicResource AppButtonAccentBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AppButtonAccentTextBrush}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+			<Setter Property="FontWeight" Value="Bold" />
 		</Style>
 	</Window.Styles>
 
 	<Grid>
 		<DockPanel>
 			<!-- Top bar: project, the three stages, then Undo/Redo, Help and Settings. Each action lives in one place. -->
-			<Border DockPanel.Dock="Top" Background="{DynamicResource AppToolbarBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+			<Border DockPanel.Dock="Top" Background="{DynamicResource AppToolbarBrush}"
+							BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
 				<Grid Margin="10,6" ColumnDefinitions="Auto, *, Auto" VerticalAlignment="Center">
 					<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-						<Button x:Name="btnWorkDir" Click="BtnWorkDir_Click" Padding="12,8" Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}" Focusable="False" ToolTip.Tip="{DynamicResource TipWorkDir}" CornerRadius="6">
+						<Button x:Name="btnWorkDir" Click="BtnWorkDir_Click" Padding="12,8"
+										Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}"
+										Focusable="False" ToolTip.Tip="{DynamicResource TipWorkDir}" CornerRadius="6">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="🗂️" FontSize="13" VerticalAlignment="Center"/>
-								<TextBlock x:Name="txtWorkDirBtn" Text="{DynamicResource BtnWorkDir}" FontSize="13" FontWeight="SemiBold" MaxWidth="200" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+								<TextBlock Text="🗂️" FontSize="13" VerticalAlignment="Center" />
+								<TextBlock x:Name="txtWorkDirBtn" Text="{DynamicResource BtnWorkDir}" FontSize="13"
+													 FontWeight="SemiBold" MaxWidth="200" TextTrimming="CharacterEllipsis"
+													 VerticalAlignment="Center" />
 							</StackPanel>
 						</Button>
-						<Rectangle Width="1" Height="28" Fill="{DynamicResource AppSeparatorBrush}" Margin="6,0"/>
+						<Rectangle Width="1" Height="28" Fill="{DynamicResource AppSeparatorBrush}" Margin="6,0" />
 
 						<!-- Stage bar: 1 Scan → 2 Crops → 3 Finish (RawScans → Cropped → Final) -->
-						<Button x:Name="btnStageScan" Classes="stageStep" Click="BtnStageScan_Click" Padding="14,5" CornerRadius="6" Focusable="False">
+						<Button x:Name="btnStageScan" Classes="stageStep" Click="BtnStageScan_Click" Padding="14,5" CornerRadius="6"
+										Focusable="False">
 							<StackPanel Spacing="1">
-								<TextBlock Text="{DynamicResource StageScan}" FontWeight="SemiBold"/>
-								<TextBlock x:Name="lblStageScanStatus" FontSize="11" Opacity="0.8"/>
+								<TextBlock Text="{DynamicResource StageScan}" FontWeight="SemiBold" />
+								<TextBlock x:Name="lblStageScanStatus" FontSize="11" Opacity="0.8" />
 							</StackPanel>
 						</Button>
-						<TextBlock Text="→" VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}"/>
-						<Button x:Name="btnStageCrops" Classes="stageStep" Click="BtnStageCrops_Click" Padding="14,5" CornerRadius="6" Focusable="False">
+						<TextBlock Text="→" VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}" />
+						<Button x:Name="btnStageCrops" Classes="stageStep" Click="BtnStageCrops_Click" Padding="14,5"
+										CornerRadius="6" Focusable="False">
 							<StackPanel Spacing="1">
-								<TextBlock Text="{DynamicResource StageCrops}" FontWeight="SemiBold"/>
-								<TextBlock x:Name="lblStageCropsStatus" FontSize="11" Opacity="0.8"/>
+								<TextBlock Text="{DynamicResource StageCrops}" FontWeight="SemiBold" />
+								<TextBlock x:Name="lblStageCropsStatus" FontSize="11" Opacity="0.8" />
 							</StackPanel>
 						</Button>
-						<TextBlock Text="→" VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}"/>
-						<Button x:Name="btnStageFinish" Classes="stageStep" Click="BtnStageFinish_Click" Padding="14,5" CornerRadius="6" Focusable="False">
+						<TextBlock Text="→" VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}" />
+						<Button x:Name="btnStageFinish" Classes="stageStep" Click="BtnStageFinish_Click" Padding="14,5"
+										CornerRadius="6" Focusable="False">
 							<StackPanel Spacing="1">
-								<TextBlock Text="{DynamicResource StageFinish}" FontWeight="SemiBold"/>
-								<TextBlock x:Name="lblStageFinishStatus" FontSize="11" Opacity="0.8"/>
+								<TextBlock Text="{DynamicResource StageFinish}" FontWeight="SemiBold" />
+								<TextBlock x:Name="lblStageFinishStatus" FontSize="11" Opacity="0.8" />
 							</StackPanel>
 						</Button>
 					</StackPanel>
 
 					<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-						<Button x:Name="btnUndo" Click="MenuUndo_Click" Padding="10,8" Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}" Focusable="False" ToolTip.Tip="{DynamicResource TipUndo}" CornerRadius="6">
+						<Button x:Name="btnUndo" Click="MenuUndo_Click" Padding="10,8"
+										Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}"
+										Focusable="False" ToolTip.Tip="{DynamicResource TipUndo}" CornerRadius="6">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="↩️" FontSize="13" VerticalAlignment="Center"/>
-								<TextBlock Text="{DynamicResource BtnUndo}" FontSize="13" VerticalAlignment="Center"/>
+								<TextBlock Text="↩️" FontSize="13" VerticalAlignment="Center" />
+								<TextBlock Text="{DynamicResource BtnUndo}" FontSize="13" VerticalAlignment="Center" />
 							</StackPanel>
 						</Button>
-						<Button x:Name="btnRedo" Click="MenuRedo_Click" Padding="10,8" Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}" Focusable="False" ToolTip.Tip="{DynamicResource TipRedo}" CornerRadius="6">
+						<Button x:Name="btnRedo" Click="MenuRedo_Click" Padding="10,8"
+										Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}"
+										Focusable="False" ToolTip.Tip="{DynamicResource TipRedo}" CornerRadius="6">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="↪️" FontSize="13" VerticalAlignment="Center"/>
-								<TextBlock Text="{DynamicResource BtnRedo}" FontSize="13" VerticalAlignment="Center"/>
+								<TextBlock Text="↪️" FontSize="13" VerticalAlignment="Center" />
+								<TextBlock Text="{DynamicResource BtnRedo}" FontSize="13" VerticalAlignment="Center" />
 							</StackPanel>
 						</Button>
-						<Rectangle Width="1" Height="28" Fill="{DynamicResource AppSeparatorBrush}" Margin="4,0"/>
-						<Button x:Name="btnHelp" Click="BtnHelp_Click" Padding="10,8" Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}" Focusable="False" ToolTip.Tip="{DynamicResource TipHelpF1}" CornerRadius="6">
+						<Rectangle Width="1" Height="28" Fill="{DynamicResource AppSeparatorBrush}" Margin="4,0" />
+						<Button x:Name="btnHelp" Click="BtnHelp_Click" Padding="10,8"
+										Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}"
+										Focusable="False" ToolTip.Tip="{DynamicResource TipHelpF1}" CornerRadius="6">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="❓" FontSize="13" VerticalAlignment="Center"/>
-								<TextBlock Text="{DynamicResource BtnHelp}" FontSize="13" VerticalAlignment="Center"/>
+								<TextBlock Text="❓" FontSize="13" VerticalAlignment="Center" />
+								<TextBlock Text="{DynamicResource BtnHelp}" FontSize="13" VerticalAlignment="Center" />
 							</StackPanel>
 						</Button>
 						<Border Background="{DynamicResource AppSubtleCardBrush}" CornerRadius="6">
-							<Menu Background="Transparent" Focusable="False" IsTabStop="False" KeyboardNavigation.TabNavigation="None">
+							<Menu Background="Transparent" Focusable="False" IsTabStop="False"
+										KeyboardNavigation.TabNavigation="None">
 								<MenuItem x:Name="menuSettings" Focusable="False" IsTabStop="False" Padding="10,8">
 									<MenuItem.Header>
 										<StackPanel Orientation="Horizontal" Spacing="6">
-											<TextBlock Text="⚙️" FontSize="13" VerticalAlignment="Center"/>
-											<TextBlock Text="{DynamicResource MenuSettings}" FontSize="13" VerticalAlignment="Center"/>
+											<TextBlock Text="⚙️" FontSize="13" VerticalAlignment="Center" />
+											<TextBlock Text="{DynamicResource MenuSettings}" FontSize="13" VerticalAlignment="Center" />
 										</StackPanel>
 									</MenuItem.Header>
-									<MenuItem Header="{DynamicResource MenuScannerSettings}" Click="BtnScannerConfig_Click"/>
-									<MenuItem Header="{DynamicResource MenuExportSettings}" Click="BtnSaveSettings_Click"/>
-									<Separator/>
-									<MenuItem Header="{DynamicResource MenuTheme}" x:Name="menuTheme"/>
-									<MenuItem Header="{DynamicResource MenuLanguage}" x:Name="menuLanguage"/>
-									<Separator/>
-									<MenuItem Header="{DynamicResource MenuResetDetection}" Click="BtnResetDefaults_Click"/>
-									<MenuItem Header="{DynamicResource MenuCheckUpdates}" Click="MenuCheckUpdates_Click"/>
+									<MenuItem Header="{DynamicResource MenuScannerSettings}" Click="BtnScannerConfig_Click" />
+									<MenuItem Header="{DynamicResource MenuExportSettings}" Click="BtnSaveSettings_Click" />
+									<Separator />
+									<MenuItem Header="{DynamicResource MenuTheme}" x:Name="menuTheme" />
+									<MenuItem Header="{DynamicResource MenuLanguage}" x:Name="menuLanguage" />
+									<Separator />
+									<MenuItem Header="{DynamicResource MenuResetDetection}" Click="BtnResetDefaults_Click" />
+									<MenuItem Header="{DynamicResource MenuCheckUpdates}" Click="MenuCheckUpdates_Click" />
 								</MenuItem>
 							</Menu>
 						</Border>
@@ -115,37 +130,50 @@
 			</Border>
 
 			<!-- Status bar: what just happened -->
-			<Border DockPanel.Dock="Bottom" Background="{DynamicResource AppFooterBrush}" Height="30" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
-				<TextBlock x:Name="lblStatus" Text="{DynamicResource StatusReady}" Margin="14,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource AppTextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+			<Border DockPanel.Dock="Bottom" Background="{DynamicResource AppFooterBrush}" Height="30"
+							BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+				<TextBlock x:Name="lblStatus" Text="{DynamicResource StatusReady}" Margin="14,0" VerticalAlignment="Center"
+									 FontSize="12" Foreground="{DynamicResource AppTextSecondaryBrush}"
+									 TextTrimming="CharacterEllipsis" />
 			</Border>
 
-		<!-- Stage content: only the active stage is visible -->
-		<Panel>
-		<stages:ScanStageView x:Name="viewScanStage" IsVisible="False"/>
-		<stages:FinishStageView x:Name="viewFinishStage" IsVisible="False"/>
+			<!-- Stage content: only the active stage is visible -->
+			<Panel>
+				<stages:ScanStageView x:Name="viewScanStage" IsVisible="False" />
+				<stages:FinishStageView x:Name="viewFinishStage" IsVisible="False" />
 
-		<!-- Main Workspace (Crops stage) -->
-		<stages:CropsStageView x:Name="viewCrops" x:DataType="vm:CropsStageViewModel"/>
-		</Panel>
+				<!-- Main Workspace (Crops stage) -->
+				<stages:CropsStageView x:Name="viewCrops" x:DataType="vm:CropsStageViewModel" />
+			</Panel>
 		</DockPanel>
 
 		<!-- Review & Fast-Rotate Overlay -->
-		<overlays:ReviewView x:Name="viewReview" x:DataType="vm:ReviewViewModel" IsVisible="{Binding IsOpen}" ZIndex="150"/>
+		<overlays:ReviewView x:Name="viewReview" x:DataType="vm:ReviewViewModel" IsVisible="{Binding IsOpen}"
+												 ZIndex="150" />
 
 		<!-- Refine Overlay -->
-		<overlays:RefineView x:Name="viewRefine" x:DataType="vm:RefineViewModel" IsVisible="{Binding IsOpen}" ZIndex="100"/>
+		<overlays:RefineView x:Name="viewRefine" x:DataType="vm:RefineViewModel" IsVisible="{Binding IsOpen}"
+												 ZIndex="100" />
 		<!-- Start screen: at every launch and from the project button -->
-		<overlays:StartView x:Name="viewStart" x:DataType="vm:StartViewModel" IsVisible="{Binding IsOpen}" ZIndex="180"/>
+		<overlays:StartView x:Name="viewStart" x:DataType="vm:StartViewModel" IsVisible="{Binding IsOpen}" ZIndex="180" />
 		<!-- Loading Overlay -->
-		<Panel x:Name="pnlLoadingOverlay" Background="{DynamicResource AppOverlayScrimBrush}" IsVisible="False" ZIndex="200">
-			<Border Background="{DynamicResource AppModalBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="30,25" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="320">
+		<Panel x:Name="pnlLoadingOverlay" Background="{DynamicResource AppOverlayScrimBrush}" IsVisible="False"
+					 ZIndex="200">
+			<Border Background="{DynamicResource AppModalBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+							BorderThickness="1" CornerRadius="10" Padding="30,25" HorizontalAlignment="Center"
+							VerticalAlignment="Center" MinWidth="320">
 				<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
-					<ProgressBar IsIndeterminate="True" Width="240" Height="8" Foreground="{DynamicResource AppAccentBrush}"/>
-					<TextBlock x:Name="txtLoadingText" Text="{DynamicResource ProcessingScan}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AppTextPrimaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320"/>
-					<Button x:Name="btnCancelLoading" Click="BtnCancelLoading_Click" IsVisible="False" Padding="16,6" Background="{DynamicResource AppButtonDangerBrush}" Foreground="{DynamicResource AppButtonDangerTextBrush}" CornerRadius="6" HorizontalAlignment="Center" Focusable="False">
+					<ProgressBar IsIndeterminate="True" Width="240" Height="8" Foreground="{DynamicResource AppAccentBrush}" />
+					<TextBlock x:Name="txtLoadingText" Text="{DynamicResource ProcessingScan}" FontSize="15" FontWeight="SemiBold"
+										 Foreground="{DynamicResource AppTextPrimaryBrush}" HorizontalAlignment="Center"
+										 TextAlignment="Center" TextWrapping="Wrap" MaxWidth="320" />
+					<Button x:Name="btnCancelLoading" Click="BtnCancelLoading_Click" IsVisible="False" Padding="16,6"
+									Background="{DynamicResource AppButtonDangerBrush}"
+									Foreground="{DynamicResource AppButtonDangerTextBrush}" CornerRadius="6" HorizontalAlignment="Center"
+									Focusable="False">
 						<StackPanel Orientation="Horizontal" Spacing="6">
-							<TextBlock Text="✖" FontSize="11"/>
-							<TextBlock Text="{DynamicResource BtnCancel}" FontSize="12" FontWeight="SemiBold"/>
+							<TextBlock Text="✖" FontSize="11" />
+							<TextBlock Text="{DynamicResource BtnCancel}" FontSize="12" FontWeight="SemiBold" />
 						</StackPanel>
 					</Button>
 				</StackPanel>
@@ -153,28 +181,35 @@
 		</Panel>
 		<!-- Error / Alert Modal Overlay -->
 		<Panel x:Name="pnlErrorOverlay" Background="{DynamicResource AppOverlayScrimBrush}" IsVisible="False" ZIndex="400">
-			<Border Background="{DynamicResource AppModalBackgroundBrush}" BorderBrush="#ff4444" BorderThickness="1" CornerRadius="12" Padding="25" 
-					HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" Margin="20">
+			<Border Background="{DynamicResource AppModalBackgroundBrush}" BorderBrush="#ff4444" BorderThickness="1"
+							CornerRadius="12" Padding="25"
+							HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" Margin="20">
 				<StackPanel Spacing="18">
 					<StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
 						<Border Background="{DynamicResource AppDangerBackgroundBrush}" CornerRadius="20" Width="40" Height="40">
-							<TextBlock Text="⚠️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+							<TextBlock Text="⚠️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
 						</Border>
-						<TextBlock x:Name="txtErrorTitle" Text="{DynamicResource TitleScannerError}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppDangerTextBrush}" VerticalAlignment="Center"/>
+						<TextBlock x:Name="txtErrorTitle" Text="{DynamicResource TitleScannerError}" FontSize="18" FontWeight="Bold"
+											 Foreground="{DynamicResource AppDangerTextBrush}" VerticalAlignment="Center" />
 					</StackPanel>
 
-					<TextBlock x:Name="txtErrorMessage" Text="An error occurred while communicating with the scanner." 
-							   TextWrapping="Wrap" Foreground="{DynamicResource AppTextPrimaryBrush}" FontSize="13" LineHeight="20"/>
+					<TextBlock x:Name="txtErrorMessage" Text="An error occurred while communicating with the scanner."
+										 TextWrapping="Wrap" Foreground="{DynamicResource AppTextPrimaryBrush}" FontSize="13"
+										 LineHeight="20" />
 
 					<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,10,0,0">
-						<Button x:Name="btnErrorRefresh" Click="BtnErrorRefresh_Click" Padding="16,8" Background="{DynamicResource AppButtonDefaultBrush}" Foreground="{DynamicResource AppButtonDefaultTextBrush}" CornerRadius="6" Focusable="False">
+						<Button x:Name="btnErrorRefresh" Click="BtnErrorRefresh_Click" Padding="16,8"
+										Background="{DynamicResource AppButtonDefaultBrush}"
+										Foreground="{DynamicResource AppButtonDefaultTextBrush}" CornerRadius="6" Focusable="False">
 							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="🔄"/>
-								<TextBlock Text="{DynamicResource BtnRefreshScanners}"/>
+								<TextBlock Text="🔄" />
+								<TextBlock Text="{DynamicResource BtnRefreshScanners}" />
 							</StackPanel>
 						</Button>
-						<Button x:Name="btnCloseError" Click="BtnCloseError_Click" Padding="20,8" Background="{DynamicResource AppAccentBrush}" Foreground="White" CornerRadius="6" FontWeight="SemiBold" Focusable="False">
-							<TextBlock Text="{DynamicResource BtnOk}"/>
+						<Button x:Name="btnCloseError" Click="BtnCloseError_Click" Padding="20,8"
+										Background="{DynamicResource AppAccentBrush}" Foreground="White" CornerRadius="6"
+										FontWeight="SemiBold" Focusable="False">
+							<TextBlock Text="{DynamicResource BtnOk}" />
 						</Button>
 					</StackPanel>
 				</StackPanel>

@@ -1,12 +1,12 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Globalization;
 using PhotoCropper.Cli.Models;
 using PhotoCropper.Core;
 using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Models;
 using Spectre.Console;
-using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Globalization;
 
 namespace PhotoCropper.Cli.Services;
 

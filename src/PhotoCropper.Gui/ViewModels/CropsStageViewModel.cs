@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhotoCropper.Core;
@@ -5,7 +6,6 @@ using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
-using System.Diagnostics;
 
 namespace PhotoCropper.Gui.ViewModels;
 

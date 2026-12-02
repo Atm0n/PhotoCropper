@@ -1,5 +1,5 @@
-using Avalonia.Controls;
 using System.Runtime.InteropServices;
+using Avalonia.Controls;
 
 namespace PhotoCropper.Gui.Services;
 

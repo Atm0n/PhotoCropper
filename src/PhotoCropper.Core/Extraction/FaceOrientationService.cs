@@ -6,9 +6,9 @@
 // and licensed under the Apache License, Version 2.0.
 // -------------------------------------------------------------------------------------------------
 
+using System.Reflection;
 using OpenCvSharp;
 using PhotoCropper.Core.Common;
-using System.Reflection;
 
 namespace PhotoCropper.Core.Extraction;
 

@@ -1,6 +1,6 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Markup.Xaml.Styling;
-using System.Globalization;
 
 namespace PhotoCropper.Gui.Services;
 

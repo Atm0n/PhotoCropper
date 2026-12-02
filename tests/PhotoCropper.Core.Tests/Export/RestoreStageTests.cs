@@ -1,9 +1,9 @@
+using System.Text;
 using OpenCvSharp;
 using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
-using System.Text;
 
 namespace PhotoCropper.Core.Tests.Export;
 

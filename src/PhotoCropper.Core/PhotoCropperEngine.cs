@@ -1,14 +1,13 @@
-﻿using OpenCvSharp;
+﻿using System.Collections.ObjectModel;
+using OpenCvSharp;
 using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Detection;
 using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
-using System.Collections.ObjectModel;
 using static PhotoCropper.Core.Detection.CropGeometry;
 using DrawingPoint = System.Drawing.Point;
 using DrawingRectangle = System.Drawing.Rectangle;
-using DrawingSize = System.Drawing.Size;
 
 namespace PhotoCropper.Core;
 

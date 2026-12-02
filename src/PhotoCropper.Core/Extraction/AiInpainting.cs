@@ -1,8 +1,8 @@
-using OpenCvSharp;
-using PhotoCropper.Core.Common;
+using System.Security.Cryptography;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
-using System.Security.Cryptography;
+using OpenCvSharp;
+using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Core.Extraction;
 

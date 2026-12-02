@@ -1,262 +1,913 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="gallery-style" content="album">
-<title>Gallery</title>
-<style>
-/*
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="gallery-style" content="album">
+    <title>Gallery</title>
+    <style>
+        /*
   A family photo album: albums are cloth-bound covers with a print mounted on them and the name stamped in gilt;
   photos are white-bordered prints on a grey-green album page. Fonts come with the computer or phone (the page works
   offline): Palatino-style book serif for names, the system sans-serif for counts and controls.
 */
-:root{color-scheme:light;
-    --page:#e7e9e4;--page-deep:#dcdfd8;--ink:#1f2a26;--muted:#5e6862;--line:#c6cbc2;
-    --cloth:#234237;--cloth-hi:#2e5547;--gilt:#c9b27c;--print:#fbfbf8;--tile:#d3d7cf;
-    --focus:#2e5547;--bar:rgba(231,233,228,.94);
-    --print-shadow:0 1px 1px rgba(20,30,25,.16),0 4px 10px rgba(20,30,25,.10);
-    --serif:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",P052,"Iowan Old Style",Georgia,serif;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-    --pt:env(safe-area-inset-top);--pr:env(safe-area-inset-right);--pb:env(safe-area-inset-bottom);--pl:env(safe-area-inset-left)}
-@media (prefers-color-scheme:dark){
-    :root:not([data-theme=light]){color-scheme:dark;
-        --page:#16201c;--page-deep:#111a16;--ink:#e3e7e1;--muted:#97a29c;--line:#2b3832;
-        --cloth:#2a4a3e;--cloth-hi:#35594b;--gilt:#d6c08a;--print:#ecece6;--tile:#22302a;
-        --focus:#d6c08a;--bar:rgba(22,32,28,.94);
-        --print-shadow:0 1px 1px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.35)}
-}
-:root[data-theme=dark]{color-scheme:dark;
-    --page:#16201c;--page-deep:#111a16;--ink:#e3e7e1;--muted:#97a29c;--line:#2b3832;
-    --cloth:#2a4a3e;--cloth-hi:#35594b;--gilt:#d6c08a;--print:#ecece6;--tile:#22302a;
-    --focus:#d6c08a;--bar:rgba(22,32,28,.94);
-    --print-shadow:0 1px 1px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.35)}
+        :root {
+            color-scheme: light;
+            --page: #e7e9e4;
+            --page-deep: #dcdfd8;
+            --ink: #1f2a26;
+            --muted: #5e6862;
+            --line: #c6cbc2;
+            --cloth: #234237;
+            --cloth-hi: #2e5547;
+            --gilt: #c9b27c;
+            --print: #fbfbf8;
+            --tile: #d3d7cf;
+            --focus: #2e5547;
+            --bar: rgba(231, 233, 228, .94);
+            --print-shadow: 0 1px 1px rgba(20, 30, 25, .16), 0 4px 10px rgba(20, 30, 25, .10);
+            --serif: "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", P052, "Iowan Old Style", Georgia, serif;
+            --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            --pt: env(safe-area-inset-top);
+            --pr: env(safe-area-inset-right);
+            --pb: env(safe-area-inset-bottom);
+            --pl: env(safe-area-inset-left)
+        }
 
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 var(--sans)}
-body.noscroll{overflow:hidden}
-a{color:inherit}
-button,select{font:inherit;color:inherit}
-a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme=light]) {
+                color-scheme: dark;
+                --page: #16201c;
+                --page-deep: #111a16;
+                --ink: #e3e7e1;
+                --muted: #97a29c;
+                --line: #2b3832;
+                --cloth: #2a4a3e;
+                --cloth-hi: #35594b;
+                --gilt: #d6c08a;
+                --print: #ecece6;
+                --tile: #22302a;
+                --focus: #d6c08a;
+                --bar: rgba(22, 32, 28, .94);
+                --print-shadow: 0 1px 1px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .35)
+            }
+        }
 
-/* Controls: quiet, so the albums carry the page */
-.iconbtn{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:0;border-radius:6px;
-    background:none;cursor:pointer;font-size:1.25rem;line-height:1}
-.iconbtn:hover{background:var(--page-deep)}
-.iconbtn svg,.seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 11px;cursor:pointer;font-size:.875rem}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button:hover{background:var(--page-deep)}
-.seg button[aria-pressed=true]{background:var(--cloth);color:var(--gilt)}
-.theme-pick{display:flex;align-items:center;gap:6px;font-size:.875rem;color:var(--muted)}
-.theme-pick select{border:1px solid var(--line);border-radius:6px;background:var(--page);color:var(--ink);padding:5px 6px;cursor:pointer}
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --page: #16201c;
+            --page-deep: #111a16;
+            --ink: #e3e7e1;
+            --muted: #97a29c;
+            --line: #2b3832;
+            --cloth: #2a4a3e;
+            --cloth-hi: #35594b;
+            --gilt: #d6c08a;
+            --print: #ecece6;
+            --tile: #22302a;
+            --focus: #d6c08a;
+            --bar: rgba(22, 32, 28, .94);
+            --print-shadow: 0 1px 1px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .35)
+        }
 
-/* Start: the gallery's title is the first thing you see, like the name on an album shelf */
-.masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;
-    padding:calc(36px + var(--pt)) calc(28px + var(--pr)) 20px calc(28px + var(--pl));max-width:1320px;margin:0 auto}
-.masthead h1{margin:0;font:400 clamp(1.9rem,4.2vw,2.75rem)/1.1 var(--serif);letter-spacing:.005em;max-width:24ch}
-.masthead .sub{margin:8px 0 0;color:var(--muted);font-size:.95rem}
-#startMain{padding:8px calc(28px + var(--pr)) calc(40px + var(--pb)) calc(28px + var(--pl));max-width:1320px;margin:0 auto}
-.empty{color:var(--muted);text-align:center;margin:18vh auto 0;font:1.15rem/1.4 var(--serif)}
+        * {
+            box-sizing: border-box
+        }
 
-/* Album covers: cloth, a mounted print, the name in gilt. Their size follows how many albums there are. */
-.shelf{display:grid;gap:30px 26px;justify-content:start;align-items:start;
-    grid-template-columns:repeat(auto-fit,minmax(var(--min),var(--max)))}
-.size-xl{--min:260px;--max:380px}
-.size-l{--min:220px;--max:300px}
-.size-m{--min:180px;--max:240px}
-.size-s{--min:150px;--max:196px}
-.size-xs{--min:124px;--max:156px}
-.album{min-width:0}
-.cover{display:flex;flex-direction:column;align-items:center;text-decoration:none;
-    aspect-ratio:5/6;padding:12% 11% 6% 14%;border-radius:2px 6px 6px 2px;
-    background-color:var(--cloth);
-    background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
-        repeating-linear-gradient(-45deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);
-    box-shadow:inset 8px 0 0 rgba(0,0,0,.2),inset 9px 0 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.2),0 6px 14px rgba(20,30,25,.14)}
-.cover:hover{background-color:var(--cloth-hi)}
-.cover .mount{display:block;width:100%;padding:5px;background:var(--print);box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.cover img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--tile)}
-.cover .t{margin:auto 0;color:var(--gilt);font:400 1.15rem/1.2 var(--serif);text-align:center;letter-spacing:.02em;
-    text-shadow:0 1px 0 rgba(0,0,0,.35);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-    overflow-wrap:anywhere;max-width:100%}
-.size-xl .cover .t{font-size:1.45rem}
-.size-l .cover .t{font-size:1.3rem}
-.size-s .cover .t,.size-xs .cover .t{font-size:1rem}
-.album .n{margin:10px 2px 0;color:var(--muted);font-size:.875rem}
-.more{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0;border:0;background:none;padding:4px 2px;cursor:pointer;
-    font-size:.875rem;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.more:hover{text-decoration-color:currentColor}
-.album .kids{margin-top:6px;border-left:2px solid var(--line);padding-left:4px}
+        [hidden] {
+            display: none !important
+        }
 
-/* Album tree rows: the list view, the lists under covers, and the sidebar */
-.list{max-width:760px}
-.row{display:flex;align-items:center;gap:6px;padding:2px 6px 2px calc(4px + var(--d,0) * 18px);border-radius:5px}
-.row a{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;padding:6px 0}
-.row a:hover .name{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-.row .print{flex:none;display:block;padding:3px;background:var(--print);box-shadow:var(--print-shadow)}
-.row img{display:block;width:52px;height:52px;object-fit:cover;background:var(--tile)}
-.row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:1.05rem/1.3 var(--serif)}
-.row .n{flex:none;color:var(--muted);font-size:.8125rem;white-space:nowrap}
-.list .row{padding-top:5px;padding-bottom:5px;border-bottom:1px solid var(--line);border-radius:0}
-.list .row .name{font-size:1.2rem}
-.row.current{background:var(--cloth)}
-.row.current .name{color:var(--gilt)}
-.row.current .n,.row.current .chev{color:var(--gilt)}
-.chev{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:5px;
-    background:none;cursor:pointer;color:var(--muted);font-size:1.15rem;line-height:1;transition:transform .15s ease}
-.chev:hover{color:var(--ink);background:var(--page-deep)}
-.chev[aria-expanded=true],.more[aria-expanded=true] .tri{transform:rotate(90deg)}
-.chev.none{visibility:hidden}
-.tri{display:inline-block;transition:transform .15s ease}
+        html,
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font: 16px/1.45 var(--sans)
+        }
 
-/* Inside an album: a slim bar with the way back, the album's name as the page's heading, then its albums and its prints */
-#albumView{display:flex;align-items:flex-start}
-#sidebar{flex:none;width:272px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--page-deep);border-right:1px solid var(--line);
-    padding:calc(10px + var(--pt)) 8px calc(14px + var(--pb)) calc(8px + var(--pl));display:flex;flex-direction:column}
-.side-head{display:flex;align-items:center;gap:6px;padding:0 2px 8px 8px;min-height:46px}
-.side-head span{flex:1;font:1.1rem/1.2 var(--serif)}
-#sideTree{flex:1}
-.side-foot{padding:12px 8px 0;border-top:1px solid var(--line);margin-top:12px}
-.content{flex:1;min-width:0}
-.bar-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;min-height:52px;
-    padding:calc(6px + var(--pt)) calc(20px + var(--pr)) 6px calc(12px + var(--pl));
-    background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-#menuBtn{display:none}
-body.side-collapsed #sidebar{display:none}
-body.side-collapsed #menuBtn{display:flex}
-#backdrop{display:none}
-.crumbs{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:.9rem;white-space:nowrap;overflow:hidden;color:var(--muted)}
-.crumbs a{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:none;flex:0 1 auto}
-.crumbs a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.crumbs .sep{flex:none}
-.inside{padding:26px calc(28px + var(--pr)) calc(40px + var(--pb)) calc(28px + var(--pl))}
-.inside h2{margin:0;font:400 clamp(1.7rem,3.6vw,2.4rem)/1.12 var(--serif);overflow-wrap:anywhere}
-.inside .sub{margin:6px 0 26px;color:var(--muted);font-size:.95rem}
-.subs{margin-bottom:34px}
+        body.noscroll {
+            overflow: hidden
+        }
 
-/* Photos: white-bordered prints */
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
-.photos a{display:block;padding:6px;background:var(--print);box-shadow:var(--print-shadow)}
-.photos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--tile)}
+        a {
+            color: inherit
+        }
 
-/*SHARED_CSS*/
-@media (max-width:560px){
-    .masthead{padding:calc(22px + var(--pt)) calc(16px + var(--pr)) 14px calc(16px + var(--pl))}
-    #startMain,.inside{padding-left:calc(16px + var(--pl));padding-right:calc(16px + var(--pr))}
-    .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
-    .shelf.size-xl{grid-template-columns:minmax(0,1fr);max-width:340px;margin:0 auto}
-    .cover .t,.size-l .cover .t,.size-xl .cover .t{font-size:1rem}
-    .photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .photos a{padding:3px}
-    .seg .txt{display:none}
-    .inside .sub{margin-bottom:18px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+        button,
+        select {
+            font: inherit;
+            color: inherit
+        }
 
-/* Photo viewer: always dark, the photo alone */
-#lb{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:none;-webkit-user-select:none;user-select:none;outline:none}
-#lb.open{display:block}
-#lbImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.lbbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
-    padding:calc(8px + var(--pt)) calc(10px + var(--pr)) 28px calc(10px + var(--pl));
-    background:linear-gradient(rgba(0,0,0,.75),transparent);transition:opacity .2s}
-.info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
-.info .muted{color:#bbb;margin-left:10px}
-.spacer{flex:1}
-.btn{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;
-    background:rgba(40,40,40,.6);color:#fff;cursor:pointer;text-decoration:none;font-size:1.4rem;line-height:1}
-.btn:hover{background:rgba(70,70,70,.85)}
-.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:2rem;transition:opacity .2s}
-.prev{left:calc(10px + var(--pl))}
-.next{right:calc(10px + var(--pr))}
-#lb.hide-ui .lbbar,#lb.hide-ui .nav{opacity:0;pointer-events:none}
-#lb.hide-ui{cursor:none}
-#lb :focus-visible{outline-color:#fff}
-@media (hover:none){.nav{display:none}}
-</style>
+        a:focus-visible,
+        button:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 3px
+        }
+
+        /* Controls: quiet, so the albums carry the page */
+        .iconbtn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+            font-size: 1.25rem;
+            line-height: 1
+        }
+
+        .iconbtn:hover {
+            background: var(--page-deep)
+        }
+
+        .iconbtn svg,
+        .seg svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .seg {
+            display: flex;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            overflow: hidden
+        }
+
+        .seg button {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 0;
+            background: none;
+            padding: 6px 11px;
+            cursor: pointer;
+            font-size: .875rem
+        }
+
+        .seg button+button {
+            border-left: 1px solid var(--line)
+        }
+
+        .seg button:hover {
+            background: var(--page-deep)
+        }
+
+        .seg button[aria-pressed=true] {
+            background: var(--cloth);
+            color: var(--gilt)
+        }
+
+        .theme-pick {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .875rem;
+            color: var(--muted)
+        }
+
+        .theme-pick select {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--page);
+            color: var(--ink);
+            padding: 5px 6px;
+            cursor: pointer
+        }
+
+        /* Start: the gallery's title is the first thing you see, like the name on an album shelf */
+        .masthead {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px 24px;
+            flex-wrap: wrap;
+            padding: calc(36px + var(--pt)) calc(28px + var(--pr)) 20px calc(28px + var(--pl));
+            max-width: 1320px;
+            margin: 0 auto
+        }
+
+        .masthead h1 {
+            margin: 0;
+            font: 400 clamp(1.9rem, 4.2vw, 2.75rem)/1.1 var(--serif);
+            letter-spacing: .005em;
+            max-width: 24ch
+        }
+
+        .masthead .sub {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: .95rem
+        }
+
+        #startMain {
+            padding: 8px calc(28px + var(--pr)) calc(40px + var(--pb)) calc(28px + var(--pl));
+            max-width: 1320px;
+            margin: 0 auto
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            margin: 18vh auto 0;
+            font: 1.15rem/1.4 var(--serif)
+        }
+
+        /* Album covers: cloth, a mounted print, the name in gilt. Their size follows how many albums there are. */
+        .shelf {
+            display: grid;
+            gap: 30px 26px;
+            justify-content: start;
+            align-items: start;
+            grid-template-columns: repeat(auto-fit, minmax(var(--min), var(--max)))
+        }
+
+        .size-xl {
+            --min: 260px;
+            --max: 380px
+        }
+
+        .size-l {
+            --min: 220px;
+            --max: 300px
+        }
+
+        .size-m {
+            --min: 180px;
+            --max: 240px
+        }
+
+        .size-s {
+            --min: 150px;
+            --max: 196px
+        }
+
+        .size-xs {
+            --min: 124px;
+            --max: 156px
+        }
+
+        .album {
+            min-width: 0
+        }
+
+        .cover {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            aspect-ratio: 5/6;
+            padding: 12% 11% 6% 14%;
+            border-radius: 2px 6px 6px 2px;
+            background-color: var(--cloth);
+            background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px),
+                repeating-linear-gradient(-45deg, rgba(0, 0, 0, .07) 0 1px, transparent 1px 3px);
+            box-shadow: inset 8px 0 0 rgba(0, 0, 0, .2), inset 9px 0 0 rgba(255, 255, 255, .07), 0 1px 2px rgba(0, 0, 0, .2), 0 6px 14px rgba(20, 30, 25, .14)
+        }
+
+        .cover:hover {
+            background-color: var(--cloth-hi)
+        }
+
+        .cover .mount {
+            display: block;
+            width: 100%;
+            padding: 5px;
+            background: var(--print);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .35)
+        }
+
+        .cover img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            background: var(--tile)
+        }
+
+        .cover .t {
+            margin: auto 0;
+            color: var(--gilt);
+            font: 400 1.15rem/1.2 var(--serif);
+            text-align: center;
+            letter-spacing: .02em;
+            text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow-wrap: anywhere;
+            max-width: 100%
+        }
+
+        .size-xl .cover .t {
+            font-size: 1.45rem
+        }
+
+        .size-l .cover .t {
+            font-size: 1.3rem
+        }
+
+        .size-s .cover .t,
+        .size-xs .cover .t {
+            font-size: 1rem
+        }
+
+        .album .n {
+            margin: 10px 2px 0;
+            color: var(--muted);
+            font-size: .875rem
+        }
+
+        .more {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 4px 0 0;
+            border: 0;
+            background: none;
+            padding: 4px 2px;
+            cursor: pointer;
+            font-size: .875rem;
+            color: var(--ink);
+            text-decoration: underline;
+            text-decoration-color: var(--line);
+            text-underline-offset: 3px
+        }
+
+        .more:hover {
+            text-decoration-color: currentColor
+        }
+
+        .album .kids {
+            margin-top: 6px;
+            border-left: 2px solid var(--line);
+            padding-left: 4px
+        }
+
+        /* Album tree rows: the list view, the lists under covers, and the sidebar */
+        .list {
+            max-width: 760px
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 6px 2px calc(4px + var(--d, 0) * 18px);
+            border-radius: 5px
+        }
+
+        .row a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+            text-decoration: none;
+            padding: 6px 0
+        }
+
+        .row a:hover .name {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-color: var(--line)
+        }
+
+        .row .print {
+            flex: none;
+            display: block;
+            padding: 3px;
+            background: var(--print);
+            box-shadow: var(--print-shadow)
+        }
+
+        .row img {
+            display: block;
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            background: var(--tile)
+        }
+
+        .row .name {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font: 1.05rem/1.3 var(--serif)
+        }
+
+        .row .n {
+            flex: none;
+            color: var(--muted);
+            font-size: .8125rem;
+            white-space: nowrap
+        }
+
+        .list .row {
+            padding-top: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--line);
+            border-radius: 0
+        }
+
+        .list .row .name {
+            font-size: 1.2rem
+        }
+
+        .row.current {
+            background: var(--cloth)
+        }
+
+        .row.current .name {
+            color: var(--gilt)
+        }
+
+        .row.current .n,
+        .row.current .chev {
+            color: var(--gilt)
+        }
+
+        .chev {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border: 0;
+            border-radius: 5px;
+            background: none;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 1.15rem;
+            line-height: 1;
+            transition: transform .15s ease
+        }
+
+        .chev:hover {
+            color: var(--ink);
+            background: var(--page-deep)
+        }
+
+        .chev[aria-expanded=true],
+        .more[aria-expanded=true] .tri {
+            transform: rotate(90deg)
+        }
+
+        .chev.none {
+            visibility: hidden
+        }
+
+        .tri {
+            display: inline-block;
+            transition: transform .15s ease
+        }
+
+        /* Inside an album: a slim bar with the way back, the album's name as the page's heading, then its albums and its prints */
+        #albumView {
+            display: flex;
+            align-items: flex-start
+        }
+
+        #sidebar {
+            flex: none;
+            width: 272px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: auto;
+            background: var(--page-deep);
+            border-right: 1px solid var(--line);
+            padding: calc(10px + var(--pt)) 8px calc(14px + var(--pb)) calc(8px + var(--pl));
+            display: flex;
+            flex-direction: column
+        }
+
+        .side-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 2px 8px 8px;
+            min-height: 46px
+        }
+
+        .side-head span {
+            flex: 1;
+            font: 1.1rem/1.2 var(--serif)
+        }
+
+        #sideTree {
+            flex: 1
+        }
+
+        .side-foot {
+            padding: 12px 8px 0;
+            border-top: 1px solid var(--line);
+            margin-top: 12px
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0
+        }
+
+        .bar-top {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 52px;
+            padding: calc(6px + var(--pt)) calc(20px + var(--pr)) 6px calc(12px + var(--pl));
+            background: var(--bar);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line)
+        }
+
+        #menuBtn {
+            display: none
+        }
+
+        body.side-collapsed #sidebar {
+            display: none
+        }
+
+        body.side-collapsed #menuBtn {
+            display: flex
+        }
+
+        #backdrop {
+            display: none
+        }
+
+        .crumbs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+            font-size: .9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            color: var(--muted)
+        }
+
+        .crumbs a {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-decoration: none;
+            flex: 0 1 auto
+        }
+
+        .crumbs a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 3px
+        }
+
+        .crumbs .sep {
+            flex: none
+        }
+
+        .inside {
+            padding: 26px calc(28px + var(--pr)) calc(40px + var(--pb)) calc(28px + var(--pl))
+        }
+
+        .inside h2 {
+            margin: 0;
+            font: 400 clamp(1.7rem, 3.6vw, 2.4rem)/1.12 var(--serif);
+            overflow-wrap: anywhere
+        }
+
+        .inside .sub {
+            margin: 6px 0 26px;
+            color: var(--muted);
+            font-size: .95rem
+        }
+
+        .subs {
+            margin-bottom: 34px
+        }
+
+        /* Photos: white-bordered prints */
+        .photos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 18px
+        }
+
+        .photos a {
+            display: block;
+            padding: 6px;
+            background: var(--print);
+            box-shadow: var(--print-shadow)
+        }
+
+        .photos img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: var(--tile)
+        }
+
+        /*SHARED_CSS*/
+        @media (max-width:560px) {
+            .masthead {
+                padding: calc(22px + var(--pt)) calc(16px + var(--pr)) 14px calc(16px + var(--pl))
+            }
+
+            #startMain,
+            .inside {
+                padding-left: calc(16px + var(--pl));
+                padding-right: calc(16px + var(--pr))
+            }
+
+            .shelf {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px 14px
+            }
+
+            .shelf.size-xl {
+                grid-template-columns: minmax(0, 1fr);
+                max-width: 340px;
+                margin: 0 auto
+            }
+
+            .cover .t,
+            .size-l .cover .t,
+            .size-xl .cover .t {
+                font-size: 1rem
+            }
+
+            .photos {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px
+            }
+
+            .photos a {
+                padding: 3px
+            }
+
+            .seg .txt {
+                display: none
+            }
+
+            .inside .sub {
+                margin-bottom: 18px
+            }
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important
+            }
+        }
+
+        /* Photo viewer: always dark, the photo alone */
+        #lb {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: #000;
+            color: #fff;
+            display: none;
+            -webkit-user-select: none;
+            user-select: none;
+            outline: none
+        }
+
+        #lb.open {
+            display: block
+        }
+
+        #lbImg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain
+        }
+
+        .lbbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: calc(8px + var(--pt)) calc(10px + var(--pr)) 28px calc(10px + var(--pl));
+            background: linear-gradient(rgba(0, 0, 0, .75), transparent);
+            transition: opacity .2s
+        }
+
+        .info {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: .95rem
+        }
+
+        .info .muted {
+            color: #bbb;
+            margin-left: 10px
+        }
+
+        .spacer {
+            flex: 1
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(40, 40, 40, .6);
+            color: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 1.4rem;
+            line-height: 1
+        }
+
+        .btn:hover {
+            background: rgba(70, 70, 70, .85)
+        }
+
+        .btn svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 52px;
+            height: 52px;
+            font-size: 2rem;
+            transition: opacity .2s
+        }
+
+        .prev {
+            left: calc(10px + var(--pl))
+        }
+
+        .next {
+            right: calc(10px + var(--pr))
+        }
+
+        #lb.hide-ui .lbbar,
+        #lb.hide-ui .nav {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        #lb.hide-ui {
+            cursor: none
+        }
+
+        #lb :focus-visible {
+            outline-color: #fff
+        }
+
+        @media (hover:none) {
+            .nav {
+                display: none
+            }
+        }
+    </style>
 </head>
-<body>
-<div id="startView">
-    <header class="masthead">
-        <div>
-            <h1 id="galleryTitle">Photo gallery</h1>
-            <p class="sub" id="galleryCount"></p>
-        </div>
-        <div class="controls">
-            <div class="seg" role="group" aria-label="Show albums as">
-                <button type="button" data-view="cards" title="Covers">
-                    <svg viewBox="0 0 24 24"><path d="M4 4h7v8H4zM13 4h7v8h-7zM4 15h7v5H4zM13 15h7v5h-7z"/></svg><span class="txt">Covers</span></button>
-                <button type="button" data-view="list" title="List">
-                    <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="txt">List</span></button>
-            </div>
-            <label class="theme-pick">Theme <select class="theme"></select></label>
-        </div>
-    </header>
-    <main id="startMain"><div id="albumList"></div><p class="empty" id="empty" hidden>There are no photos in this folder yet.</p></main>
-</div>
 
-<div id="albumView" hidden>
-    <aside id="sidebar" aria-label="Albums">
-        <div class="side-head">
-            <span>Albums</span>
-            <button class="iconbtn" id="sideClose" type="button" aria-label="Hide the album list" title="Hide the album list">&#171;</button>
-        </div>
-        <nav id="sideTree"></nav>
-        <div class="side-foot"><label class="theme-pick">Theme <select class="theme"></select></label></div>
-    </aside>
-    <div id="backdrop"></div>
-    <div class="content">
-        <header class="bar-top">
-            <button class="iconbtn" id="menuBtn" type="button" aria-label="Show the album list" title="Albums">
-                <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-            <button class="iconbtn" id="backBtn" type="button" aria-label="Back" title="Back (Esc)">&#8592;</button>
-            <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+<body>
+    <div id="startView">
+        <header class="masthead">
+            <div>
+                <h1 id="galleryTitle">Photo gallery</h1>
+                <p class="sub" id="galleryCount"></p>
+            </div>
+            <div class="controls">
+                <div class="seg" role="group" aria-label="Show albums as">
+                    <button type="button" data-view="cards" title="Covers">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 4h7v8H4zM13 4h7v8h-7zM4 15h7v5H4zM13 15h7v5h-7z" />
+                        </svg><span class="txt">Covers</span></button>
+                    <button type="button" data-view="list" title="List">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+                        </svg><span class="txt">List</span></button>
+                </div>
+                <label class="theme-pick">Theme <select class="theme"></select></label>
+            </div>
         </header>
-        <main class="inside">
-            <h2 id="albumTitle">Album</h2>
-            <p class="sub" id="albumCount"></p>
-            <section class="subs" id="subAlbums" aria-label="Albums inside"><div class="shelf size-s" id="subCards"></div></section>
-            <section id="photoSection" aria-label="Photos"><div class="photos" id="photoGrid"></div></section>
+        <main id="startMain">
+            <div id="albumList"></div>
+            <p class="empty" id="empty" hidden>There are no photos in this folder yet.</p>
         </main>
     </div>
-</div>
 
-<!--VIEWER-->
+    <div id="albumView" hidden>
+        <aside id="sidebar" aria-label="Albums">
+            <div class="side-head">
+                <span>Albums</span>
+                <button class="iconbtn" id="sideClose" type="button" aria-label="Hide the album list"
+                    title="Hide the album list">&#171;</button>
+            </div>
+            <nav id="sideTree"></nav>
+            <div class="side-foot"><label class="theme-pick">Theme <select class="theme"></select></label></div>
+        </aside>
+        <div id="backdrop"></div>
+        <div class="content">
+            <header class="bar-top">
+                <button class="iconbtn" id="menuBtn" type="button" aria-label="Show the album list" title="Albums">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg></button>
+                <button class="iconbtn" id="backBtn" type="button" aria-label="Back" title="Back (Esc)">&#8592;</button>
+                <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+            </header>
+            <main class="inside">
+                <h2 id="albumTitle">Album</h2>
+                <p class="sub" id="albumCount"></p>
+                <section class="subs" id="subAlbums" aria-label="Albums inside">
+                    <div class="shelf size-s" id="subCards"></div>
+                </section>
+                <section id="photoSection" aria-label="Photos">
+                    <div class="photos" id="photoGrid"></div>
+                </section>
+            </main>
+        </div>
+    </div>
 
-<script>
-// The Album look; the script below is shared by every style (see gallery.js).
-const LOOK = {
-    themes: [['system', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']],
-    describe: (n, count) => n.children.length
-        ? count(n.children.length, 'album', 'albums') + ', ' + count(n.total, 'photo', 'photos')
-        : count(n.total, 'photo', 'photos'),
-    countSeparator: ', ',
-    coversClass: 'shelf',
-    subsClass: n => 'shelf ' + (n.children.length <= 2 ? 'size-m' : 'size-s'),
-    moreText: (n, h) => h.count(n.children.length, 'album', 'albums') + ' inside',
-    // A small print in list rows.
-    thumb: (img, h) => { const print = h.el('span', 'print'); print.append(img); return print; },
-    // An album cover: cloth, its first photo mounted on it, the name in gilt.
-    cover: (n, h) => {
-        const album = h.el('div', 'album');
-        const coverLink = h.el('a', 'cover');
-        coverLink.href = h.href(n);
-        coverLink.title = n.name;
-        const mount = h.el('span', 'mount');
-        mount.append(h.picture(h.cover(n)));
-        coverLink.append(mount, h.el('span', 't', n.name));
-        album.append(coverLink, h.el('div', 'n', h.describe(n)));
-        return album;
-    },
-    // The album's name is its page title, so the way back up stops at its parent.
-    crumbHere: false
-};
+    <!--VIEWER-->
+
+    <script>
+        // The Album look; the script below is shared by every style (see gallery.js).
+        const LOOK = {
+            themes: [['system', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']],
+            describe: (n, count) => n.children.length
+                ? count(n.children.length, 'album', 'albums') + ', ' + count(n.total, 'photo', 'photos')
+                : count(n.total, 'photo', 'photos'),
+            countSeparator: ', ',
+            coversClass: 'shelf',
+            subsClass: n => 'shelf ' + (n.children.length <= 2 ? 'size-m' : 'size-s'),
+            moreText: (n, h) => h.count(n.children.length, 'album', 'albums') + ' inside',
+            // A small print in list rows.
+            thumb: (img, h) => {const print = h.el('span', 'print'); print.append(img); return print;},
+            // An album cover: cloth, its first photo mounted on it, the name in gilt.
+            cover: (n, h) => {
+                const album = h.el('div', 'album');
+                const coverLink = h.el('a', 'cover');
+                coverLink.href = h.href(n);
+                coverLink.title = n.name;
+                const mount = h.el('span', 'mount');
+                mount.append(h.picture(h.cover(n)));
+                coverLink.append(mount, h.el('span', 't', n.name));
+                album.append(coverLink, h.el('div', 'n', h.describe(n)));
+                return album;
+            },
+            // The album's name is its page title, so the way back up stops at its parent.
+            crumbHere: false
+        };
 /*GALLERY_SCRIPT*/
-</script></body>
+    </script>
+</body>
+
 </html>

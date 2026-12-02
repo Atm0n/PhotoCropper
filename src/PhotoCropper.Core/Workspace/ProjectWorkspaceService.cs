@@ -1,6 +1,6 @@
-using OpenCvSharp;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using OpenCvSharp;
 
 namespace PhotoCropper.Core.Workspace;
 

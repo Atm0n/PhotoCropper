@@ -1,9 +1,9 @@
+using System.Text.Json;
 using OpenCvSharp;
 using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
-using System.Text.Json;
 
 namespace PhotoCropper.Core.Tests.Extraction;
 

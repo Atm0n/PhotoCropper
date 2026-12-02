@@ -1,12 +1,7 @@
 using Avalonia.Input;
-using Avalonia.Interactivity;
-using PhotoCropper.Core.Common;
-using PhotoCropper.Core.Export;
 using PhotoCropper.Core.IO;
-using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
-using System.Diagnostics;
 
 namespace PhotoCropper.Gui;
 

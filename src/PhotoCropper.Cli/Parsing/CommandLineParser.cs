@@ -1,5 +1,5 @@
-using PhotoCropper.Cli.Models;
 using System.Globalization;
+using PhotoCropper.Cli.Models;
 
 namespace PhotoCropper.Cli.Parsing;
 

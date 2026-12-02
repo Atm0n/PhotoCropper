@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Avalonia.Interactivity;
 using PhotoCropper.Gui.Services;
 using PhotoCropper.Gui.ViewModels;

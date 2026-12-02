@@ -1,4 +1,3 @@
-using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
 using Point2f = System.Drawing.PointF;

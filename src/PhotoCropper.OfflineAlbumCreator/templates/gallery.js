@@ -354,7 +354,7 @@
         const result = (document.fullscreenElement || document.webkitFullscreenElement)
             ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
             : (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl);
-        if (result && result.catch) result.catch(() => {});
+        if (result && result.catch) result.catch(() => { });
     }
 
     $('lbClose').addEventListener('click', leaveViewer);

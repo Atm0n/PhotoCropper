@@ -1,8 +1,8 @@
+using System.Runtime.ExceptionServices;
 using OpenCvSharp;
 using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Models;
-using System.Runtime.ExceptionServices;
 using RectangleF = System.Drawing.RectangleF;
 
 namespace PhotoCropper.Core.Workspace;

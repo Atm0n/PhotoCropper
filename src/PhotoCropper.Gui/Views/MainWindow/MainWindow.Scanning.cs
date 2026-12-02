@@ -1,11 +1,9 @@
-using Avalonia.Controls;
+using System.Diagnostics;
 using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Scanning;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
-using System.Diagnostics;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui;
 

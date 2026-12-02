@@ -1,6 +1,6 @@
-using PhotoCropper.Core.Common;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using PhotoCropper.Core.Common;
 
 [assembly: InternalsVisibleTo("PhotoCropper.Tests")]
 

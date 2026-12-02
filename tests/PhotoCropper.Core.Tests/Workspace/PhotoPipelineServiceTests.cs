@@ -1,5 +1,4 @@
 using OpenCvSharp;
-using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
 

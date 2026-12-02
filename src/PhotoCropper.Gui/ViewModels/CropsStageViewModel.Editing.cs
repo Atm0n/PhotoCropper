@@ -1,11 +1,11 @@
-using PhotoCropper.Core.Common;
-using Cv2 = OpenCvSharp.Cv2;
-using Mat = OpenCvSharp.Mat;
+using System.Drawing;
 using PhotoCropper.Core;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Gui.Controls;
 using PhotoCropper.Gui.Services;
-using System.Drawing;
+using Cv2 = OpenCvSharp.Cv2;
+using Mat = OpenCvSharp.Mat;
 
 namespace PhotoCropper.Gui.ViewModels;
 

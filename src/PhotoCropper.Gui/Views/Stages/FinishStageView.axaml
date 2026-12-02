@@ -1,196 +1,220 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:PhotoCropper.Gui.ViewModels"
-             xmlns:local="using:PhotoCropper.Gui.Views.Stages"
-             x:Class="PhotoCropper.Gui.Views.Stages.FinishStageView"
-             x:DataType="vm:FinishStageViewModel">
+						 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+						 xmlns:vm="using:PhotoCropper.Gui.ViewModels"
+						 xmlns:local="using:PhotoCropper.Gui.Views.Stages"
+						 x:Class="PhotoCropper.Gui.Views.Stages.FinishStageView"
+						 x:DataType="vm:FinishStageViewModel">
 	<UserControl.Styles>
 		<Style Selector="TextBlock.sectionTitle">
-			<Setter Property="FontSize" Value="11"/>
-			<Setter Property="FontWeight" Value="SemiBold"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}"/>
-			<Setter Property="Margin" Value="0,10,0,4"/>
+			<Setter Property="FontSize" Value="11" />
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+			<Setter Property="Margin" Value="0,10,0,4" />
 		</Style>
 		<Style Selector="Border.photoCard.marked">
-			<Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}"/>
-			<Setter Property="BorderThickness" Value="2"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+			<Setter Property="BorderThickness" Value="2" />
 		</Style>
 		<Style Selector="Button.styleChip">
-			<Setter Property="Padding" Value="10,3"/>
-			<Setter Property="CornerRadius" Value="12"/>
-			<Setter Property="FontSize" Value="12"/>
-			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}"/>
+			<Setter Property="Padding" Value="10,3" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
 		</Style>
 		<Style Selector="Button.styleChip.active">
-			<Setter Property="Background" Value="{DynamicResource AppButtonAccentBrush}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppButtonAccentTextBrush}"/>
+			<Setter Property="Background" Value="{DynamicResource AppButtonAccentBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AppButtonAccentTextBrush}" />
 		</Style>
 		<Style Selector="Button.bulk">
-			<Setter Property="Padding" Value="8,4"/>
-			<Setter Property="CornerRadius" Value="5"/>
-			<Setter Property="FontSize" Value="12"/>
-			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}"/>
+			<Setter Property="Padding" Value="8,4" />
+			<Setter Property="CornerRadius" Value="5" />
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
 		</Style>
 		<Style Selector="Button.preset">
-			<Setter Property="Padding" Value="8,4"/>
-			<Setter Property="CornerRadius" Value="5"/>
-			<Setter Property="FontSize" Value="12"/>
-			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}"/>
+			<Setter Property="Padding" Value="8,4" />
+			<Setter Property="CornerRadius" Value="5" />
+			<Setter Property="FontSize" Value="12" />
+			<Setter Property="Background" Value="{DynamicResource AppSubtleCardBrush}" />
+			<Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
 		</Style>
 	</UserControl.Styles>
 
 	<Border Margin="10,0,10,10" Background="{DynamicResource AppWorkspaceBrush}" CornerRadius="8"
-			BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+					BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
 		<Grid RowDefinitions="Auto, *" Margin="16">
 			<!-- Actions -->
 			<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,12" IsVisible="{Binding HasProject}">
 				<Button Command="{Binding ExportCommand}" Padding="16,8" CornerRadius="6"
-						Background="{DynamicResource AppButtonAccentBrush}" Foreground="{DynamicResource AppButtonAccentTextBrush}">
-					<TextBlock Text="{DynamicResource BtnExportFinal}" FontWeight="SemiBold"/>
+								Background="{DynamicResource AppButtonAccentBrush}"
+								Foreground="{DynamicResource AppButtonAccentTextBrush}">
+					<TextBlock Text="{DynamicResource BtnExportFinal}" FontWeight="SemiBold" />
 				</Button>
 				<Button Command="{Binding ImportPhotosCommand}" Padding="12,8" CornerRadius="6"
-						Background="{DynamicResource AppButtonDefaultBrush}" Foreground="{DynamicResource AppButtonDefaultTextBrush}">
-					<TextBlock Text="{DynamicResource BtnImportPhotos}"/>
+								Background="{DynamicResource AppButtonDefaultBrush}"
+								Foreground="{DynamicResource AppButtonDefaultTextBrush}">
+					<TextBlock Text="{DynamicResource BtnImportPhotos}" />
 				</Button>
 				<Button Command="{Binding CopySettingsToAllCommand}" Padding="12,8" CornerRadius="6"
-						ToolTip.Tip="{DynamicResource TipCopySettingsToAll}"
-						Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
-					<TextBlock Text="{DynamicResource BtnCopySettingsToAll}"/>
+								ToolTip.Tip="{DynamicResource TipCopySettingsToAll}"
+								Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+					<TextBlock Text="{DynamicResource BtnCopySettingsToAll}" />
 				</Button>
 				<Button Command="{Binding CopySettingsToMarkedCommand}" Padding="12,8" CornerRadius="6"
-						ToolTip.Tip="{DynamicResource TipCopySettingsToMarked}">
+								ToolTip.Tip="{DynamicResource TipCopySettingsToMarked}">
 					<Button.IsVisible>
 						<MultiBinding Converter="{x:Static BoolConverters.And}">
-							<Binding Path="HasMarks"/>
-							<Binding Path="HasSelection"/>
+							<Binding Path="HasMarks" />
+							<Binding Path="HasSelection" />
 						</MultiBinding>
 					</Button.IsVisible>
-					<TextBlock Text="{DynamicResource BtnCopySettingsToMarked}"/>
+					<TextBlock Text="{DynamicResource BtnCopySettingsToMarked}" />
 				</Button>
 				<Button Command="{Binding MarkAllCommand}" Padding="12,8" CornerRadius="6" IsVisible="{Binding !HasSelection}"
-						ToolTip.Tip="{DynamicResource TipMarkAll}"
-						Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
-					<TextBlock Text="{DynamicResource BtnSelectAll}"/>
+								ToolTip.Tip="{DynamicResource TipMarkAll}"
+								Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+					<TextBlock Text="{DynamicResource BtnSelectAll}" />
 				</Button>
 				<Button Command="{Binding OpenFinalFolderCommand}" Padding="12,8" CornerRadius="6"
-						Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
-					<TextBlock Text="{DynamicResource BtnOpenFinalFolder}"/>
+								Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+					<TextBlock Text="{DynamicResource BtnOpenFinalFolder}" />
 				</Button>
 				<Button Command="{Binding SendToArchiveCommand}" Padding="12,8" CornerRadius="6"
-						ToolTip.Tip="{DynamicResource TipSendToArchive}"
-						Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
-					<TextBlock Text="{DynamicResource BtnSendToArchive}"/>
+								ToolTip.Tip="{DynamicResource TipSendToArchive}"
+								Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+					<TextBlock Text="{DynamicResource BtnSendToArchive}" />
 				</Button>
 				<TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Margin="10,0,0,0"
-						   Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+									 Foreground="{DynamicResource AppTextSecondaryBrush}" />
 			</StackPanel>
 
 			<!-- No project: the pipeline folders only exist inside a project -->
-			<Border Grid.Row="1" IsVisible="{Binding !HasProject}" Background="{DynamicResource AppEmptyStateBrush}" CornerRadius="6">
+			<Border Grid.Row="1" IsVisible="{Binding !HasProject}" Background="{DynamicResource AppEmptyStateBrush}"
+							CornerRadius="6">
 				<TextBlock Text="{DynamicResource FinishNoProject}" HorizontalAlignment="Center" VerticalAlignment="Center"
-						   TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+									 TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource AppTextSecondaryBrush}" />
 			</Border>
 
 			<!-- Project, but nothing cropped yet -->
 			<Border Grid.Row="1" Background="{DynamicResource AppEmptyStateBrush}" CornerRadius="6">
 				<Border.IsVisible>
 					<MultiBinding Converter="{x:Static BoolConverters.And}">
-						<Binding Path="HasProject"/>
-						<Binding Path="IsEmpty"/>
+						<Binding Path="HasProject" />
+						<Binding Path="IsEmpty" />
 					</MultiBinding>
 				</Border.IsVisible>
 				<TextBlock Text="{DynamicResource FinishEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center"
-						   TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+									 TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource AppTextSecondaryBrush}" />
 			</Border>
 
 			<!-- Photo grid: click a photo to open it in the editor -->
 			<Grid Grid.Row="1" IsVisible="{Binding !IsEmpty}" RowDefinitions="Auto, Auto, *">
 				<!-- Photo types: show one type at a time -->
-				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8" IsVisible="{Binding !HasSelection}"
-							ToolTip.Tip="{DynamicResource TipStyleFilter}">
+				<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8"
+										IsVisible="{Binding !HasSelection}"
+										ToolTip.Tip="{DynamicResource TipStyleFilter}">
 					<ItemsControl ItemsSource="{Binding StyleFilters}">
 						<ItemsControl.ItemsPanel>
 							<ItemsPanelTemplate>
-								<StackPanel Orientation="Horizontal" Spacing="6"/>
+								<StackPanel Orientation="Horizontal" Spacing="6" />
 							</ItemsPanelTemplate>
 						</ItemsControl.ItemsPanel>
 						<ItemsControl.ItemTemplate>
 							<DataTemplate x:DataType="vm:StyleFilterViewModel">
 								<Button Classes="styleChip" Classes.active="{Binding IsActive}" Content="{Binding Text}"
-										Command="{Binding $parent[UserControl].((vm:FinishStageViewModel)DataContext).ShowStyleCommand}"
-										CommandParameter="{Binding}"/>
+												Command="{Binding $parent[UserControl].((vm:FinishStageViewModel)DataContext).ShowStyleCommand}"
+												CommandParameter="{Binding}" />
 							</DataTemplate>
 						</ItemsControl.ItemTemplate>
 					</ItemsControl>
 					<TextBlock Text="{DynamicResource LblSortingStyles}" IsVisible="{Binding IsSortingStyles}" FontSize="11"
-							   VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}"/>
+										 VerticalAlignment="Center" Foreground="{DynamicResource AppTextMutedBrush}" />
 				</StackPanel>
 
 				<!-- Bulk actions for the photos marked in the grid (Ctrl+click, Shift+click or their tick) -->
 				<Border Grid.Row="1" Padding="10,8" Margin="0,0,0,8" CornerRadius="6"
-						Background="{DynamicResource AppCardBackgroundBrush}" BorderBrush="{DynamicResource AppAccentBrush}" BorderThickness="1">
+								Background="{DynamicResource AppCardBackgroundBrush}" BorderBrush="{DynamicResource AppAccentBrush}"
+								BorderThickness="1">
 					<Border.IsVisible>
 						<MultiBinding Converter="{x:Static BoolConverters.And}">
-							<Binding Path="HasMarks"/>
-							<Binding Path="!HasSelection"/>
+							<Binding Path="HasMarks" />
+							<Binding Path="!HasSelection" />
 						</MultiBinding>
 					</Border.IsVisible>
 					<WrapPanel>
-						<TextBlock Text="{Binding MarkedText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,6"/>
-						<Button Classes="bulk" Margin="0,0,14,6" Command="{Binding ApplySuggestedToMarkedCommand}" Content="{DynamicResource BtnSuggestedPresets}"
-								ToolTip.Tip="{DynamicResource TipSuggestedPresets}" FontWeight="SemiBold"/>
-						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}" CommandParameter="faded" Content="{DynamicResource PresetFaded}"/>
-						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}" CommandParameter="bw" Content="{DynamicResource PresetBlackAndWhite}"/>
-						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}" CommandParameter="sepia" Content="{DynamicResource PresetSepia}"/>
-						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}" CommandParameter="dust" Content="{DynamicResource PresetOnlyDust}"/>
-						<Button Classes="bulk" Margin="0,0,14,6" Command="{Binding ApplyPresetToMarkedCommand}" CommandParameter="none" Content="{DynamicResource PresetNone}"/>
-						<CheckBox Margin="0,0,10,6" IsChecked="{Binding MarkedRestoreColors}" Content="{DynamicResource LblAutoRestore}" ToolTip.Tip="{DynamicResource TipBulkToggle}"/>
-						<CheckBox Margin="0,0,10,6" IsChecked="{Binding MarkedRemoveDust}" Content="{DynamicResource LblRemoveDust}" ToolTip.Tip="{DynamicResource TipBulkToggle}"/>
-						<CheckBox Margin="0,0,14,6" IsChecked="{Binding MarkedTrimWhiteBorders}" Content="{DynamicResource LblTrimBorders}" ToolTip.Tip="{DynamicResource TipBulkToggle}"/>
-						<Button Classes="bulk" Margin="0,0,14,6" Command="{Binding RotateMarkedCommand}" Content="{DynamicResource BtnRotate}"
-								ToolTip.Tip="{DynamicResource TipRotateCw}"/>
+						<TextBlock Text="{Binding MarkedText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,6" />
+						<Button Classes="bulk" Margin="0,0,14,6" Command="{Binding ApplySuggestedToMarkedCommand}"
+										Content="{DynamicResource BtnSuggestedPresets}"
+										ToolTip.Tip="{DynamicResource TipSuggestedPresets}" FontWeight="SemiBold" />
+						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}"
+										CommandParameter="faded" Content="{DynamicResource PresetFaded}" />
+						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}" CommandParameter="bw"
+										Content="{DynamicResource PresetBlackAndWhite}" />
+						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}"
+										CommandParameter="sepia" Content="{DynamicResource PresetSepia}" />
+						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ApplyPresetToMarkedCommand}"
+										CommandParameter="dust" Content="{DynamicResource PresetOnlyDust}" />
+						<Button Classes="bulk" Margin="0,0,14,6" Command="{Binding ApplyPresetToMarkedCommand}"
+										CommandParameter="none" Content="{DynamicResource PresetNone}" />
+						<CheckBox Margin="0,0,10,6" IsChecked="{Binding MarkedRestoreColors}"
+											Content="{DynamicResource LblAutoRestore}" ToolTip.Tip="{DynamicResource TipBulkToggle}" />
+						<CheckBox Margin="0,0,10,6" IsChecked="{Binding MarkedRemoveDust}" Content="{DynamicResource LblRemoveDust}"
+											ToolTip.Tip="{DynamicResource TipBulkToggle}" />
+						<CheckBox Margin="0,0,14,6" IsChecked="{Binding MarkedTrimWhiteBorders}"
+											Content="{DynamicResource LblTrimBorders}" ToolTip.Tip="{DynamicResource TipBulkToggle}" />
+						<Button Classes="bulk" Margin="0,0,14,6" Command="{Binding RotateMarkedCommand}"
+										Content="{DynamicResource BtnRotate}"
+										ToolTip.Tip="{DynamicResource TipRotateCw}" />
 						<Button Margin="0,0,6,6" Padding="10,4" CornerRadius="5" Command="{Binding ExportMarkedCommand}"
-								Background="{DynamicResource AppButtonAccentBrush}" Foreground="{DynamicResource AppButtonAccentTextBrush}"
-								Content="{DynamicResource BtnExportMarked}"/>
-						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ClearMarksCommand}" Content="{DynamicResource BtnClearSelection}"/>
+										Background="{DynamicResource AppButtonAccentBrush}"
+										Foreground="{DynamicResource AppButtonAccentTextBrush}"
+										Content="{DynamicResource BtnExportMarked}" />
+						<Button Classes="bulk" Margin="0,0,6,6" Command="{Binding ClearMarksCommand}"
+										Content="{DynamicResource BtnClearSelection}" />
 					</WrapPanel>
 				</Border>
 
-				<ListBox x:Name="lstPhotos" Grid.Row="2" ItemsSource="{Binding VisiblePhotos}" IsVisible="{Binding !HasSelection}" SelectedItem="{Binding SelectedPhoto}"
-						 ToolTip.Tip="{DynamicResource TipFinishGrid}"
-						 Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+				<ListBox x:Name="lstPhotos" Grid.Row="2" ItemsSource="{Binding VisiblePhotos}"
+								 IsVisible="{Binding !HasSelection}" SelectedItem="{Binding SelectedPhoto}"
+								 ToolTip.Tip="{DynamicResource TipFinishGrid}"
+								 Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 					<ListBox.ItemsPanel>
 						<ItemsPanelTemplate>
-							<WrapPanel Orientation="Horizontal"/>
+							<WrapPanel Orientation="Horizontal" />
 						</ItemsPanelTemplate>
 					</ListBox.ItemsPanel>
 					<ListBox.ItemTemplate>
 						<DataTemplate x:DataType="vm:FinishPhotoViewModel">
-							<Border Classes="photoCard" Classes.marked="{Binding IsMarked}" Width="240" Margin="6" Padding="10" CornerRadius="8"
-									Background="{DynamicResource AppPhotoCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+							<Border Classes="photoCard" Classes.marked="{Binding IsMarked}" Width="240" Margin="6" Padding="10"
+											CornerRadius="8"
+											Background="{DynamicResource AppPhotoCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+											BorderThickness="1">
 								<StackPanel Spacing="6">
 									<Panel>
-										<Image Source="{Binding Thumbnail}" Height="160" Stretch="Uniform"/>
+										<Image Source="{Binding Thumbnail}" Height="160" Stretch="Uniform" />
 										<CheckBox IsChecked="{Binding IsMarked}" HorizontalAlignment="Left" VerticalAlignment="Top"
-												  ToolTip.Tip="{DynamicResource TipMarkPhoto}"/>
+															ToolTip.Tip="{DynamicResource TipMarkPhoto}" />
 									</Panel>
-									<TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+									<TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
 									<DockPanel>
-										<Border DockPanel.Dock="Right" IsVisible="{Binding HasStyle}" Padding="6,1" CornerRadius="8" Margin="6,0,0,0"
-												Background="{DynamicResource AppSubtleCardBrush}">
-											<TextBlock Text="{Binding StyleText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+										<Border DockPanel.Dock="Right" IsVisible="{Binding HasStyle}" Padding="6,1" CornerRadius="8"
+														Margin="6,0,0,0"
+														Background="{DynamicResource AppSubtleCardBrush}">
+											<TextBlock Text="{Binding StyleText}" FontSize="11" FontWeight="SemiBold"
+																 Foreground="{DynamicResource AppTextSecondaryBrush}" />
 										</Border>
-										<TextBlock Text="{Binding SourceText}" FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" TextTrimming="CharacterEllipsis"
-												   VerticalAlignment="Center"/>
+										<TextBlock Text="{Binding SourceText}" FontSize="11"
+															 Foreground="{DynamicResource AppTextMutedBrush}" TextTrimming="CharacterEllipsis"
+															 VerticalAlignment="Center" />
 									</DockPanel>
-									<CheckBox IsChecked="{Binding RestoreColors}" Content="{DynamicResource LblAutoRestore}"/>
-									<CheckBox IsChecked="{Binding RemoveDust}" Content="{DynamicResource LblRemoveDust}"/>
-									<CheckBox IsChecked="{Binding TrimWhiteBorders}" Content="{DynamicResource LblTrimBorders}" ToolTip.Tip="{DynamicResource TipTrimBorders}"/>
+									<CheckBox IsChecked="{Binding RestoreColors}" Content="{DynamicResource LblAutoRestore}" />
+									<CheckBox IsChecked="{Binding RemoveDust}" Content="{DynamicResource LblRemoveDust}" />
+									<CheckBox IsChecked="{Binding TrimWhiteBorders}" Content="{DynamicResource LblTrimBorders}"
+														ToolTip.Tip="{DynamicResource TipTrimBorders}" />
 									<TextBlock Text="{Binding StatusText}" FontSize="11"
-											   Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+														 Foreground="{DynamicResource AppTextSecondaryBrush}" />
 								</StackPanel>
 							</Border>
 						</DataTemplate>
@@ -198,211 +222,266 @@
 				</ListBox>
 
 				<!-- Editor: the selected photo large (zoom, pan, before/after split), settings on the right, filmstrip below -->
-				<Grid Grid.RowSpan="3" IsVisible="{Binding HasSelection}" RowDefinitions="Auto, *, Auto" ColumnDefinitions="*, 12, 340">
+				<Grid Grid.RowSpan="3" IsVisible="{Binding HasSelection}" RowDefinitions="Auto, *, Auto"
+							ColumnDefinitions="*, 12, 340">
 					<!-- Editor toolbar -->
 					<DockPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,8" LastChildFill="False">
 						<Button DockPanel.Dock="Left" Command="{Binding ClosePreviewCommand}" Padding="10,4" CornerRadius="5"
-								ToolTip.Tip="{DynamicResource TipBackToGrid}" Content="{DynamicResource BtnBackToGrid}"/>
-						<Button DockPanel.Dock="Left" Command="{Binding PreviousPhotoCommand}" Padding="10,4" Margin="8,0,0,0" CornerRadius="5"
-								ToolTip.Tip="{DynamicResource TipPreviousPhoto}" Content="‹"/>
-						<Button DockPanel.Dock="Left" Command="{Binding NextPhotoCommand}" Padding="10,4" Margin="4,0,0,0" CornerRadius="5"
-								ToolTip.Tip="{DynamicResource TipNextPhoto}" Content="›"/>
-						<TextBlock DockPanel.Dock="Left" Text="{Binding PhotoCounterText}" Margin="10,0,0,0" VerticalAlignment="Center"
-								   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppAccentBrush}"/>
-						<Button DockPanel.Dock="Left" Command="{Binding RotateCounterClockwiseCommand}" Padding="10,4" Margin="8,0,0,0" CornerRadius="5"
-								ToolTip.Tip="{DynamicResource TipRotateCcw}" Content="↺"/>
-						<Button DockPanel.Dock="Left" Command="{Binding RotateClockwiseCommand}" Padding="10,4" Margin="4,0,0,0" CornerRadius="5"
-								ToolTip.Tip="{DynamicResource TipRotateCw}" Content="↻"/>
-						<ContentControl DockPanel.Dock="Left" Content="{Binding SelectedPhoto}" VerticalAlignment="Center" Margin="12,0,0,0">
+										ToolTip.Tip="{DynamicResource TipBackToGrid}" Content="{DynamicResource BtnBackToGrid}" />
+						<Button DockPanel.Dock="Left" Command="{Binding PreviousPhotoCommand}" Padding="10,4" Margin="8,0,0,0"
+										CornerRadius="5"
+										ToolTip.Tip="{DynamicResource TipPreviousPhoto}" Content="‹" />
+						<Button DockPanel.Dock="Left" Command="{Binding NextPhotoCommand}" Padding="10,4" Margin="4,0,0,0"
+										CornerRadius="5"
+										ToolTip.Tip="{DynamicResource TipNextPhoto}" Content="›" />
+						<TextBlock DockPanel.Dock="Left" Text="{Binding PhotoCounterText}" Margin="10,0,0,0"
+											 VerticalAlignment="Center"
+											 FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppAccentBrush}" />
+						<Button DockPanel.Dock="Left" Command="{Binding RotateCounterClockwiseCommand}" Padding="10,4"
+										Margin="8,0,0,0" CornerRadius="5"
+										ToolTip.Tip="{DynamicResource TipRotateCcw}" Content="↺" />
+						<Button DockPanel.Dock="Left" Command="{Binding RotateClockwiseCommand}" Padding="10,4" Margin="4,0,0,0"
+										CornerRadius="5"
+										ToolTip.Tip="{DynamicResource TipRotateCw}" Content="↻" />
+						<ContentControl DockPanel.Dock="Left" Content="{Binding SelectedPhoto}" VerticalAlignment="Center"
+														Margin="12,0,0,0">
 							<ContentControl.ContentTemplate>
 								<DataTemplate x:DataType="vm:FinishPhotoViewModel">
 									<StackPanel Orientation="Horizontal" Spacing="10">
-										<TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-										<TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+										<TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center"
+															 TextTrimming="CharacterEllipsis" />
+										<TextBlock Text="{Binding StatusText}" FontSize="11" VerticalAlignment="Center"
+															 Foreground="{DynamicResource AppTextSecondaryBrush}" />
 									</StackPanel>
 								</DataTemplate>
 							</ContentControl.ContentTemplate>
 						</ContentControl>
-						<TextBlock DockPanel.Dock="Left" Text="{DynamicResource LblUpdatingPreview}" IsVisible="{Binding IsPreviewBusy}" FontSize="11"
-								   VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource AppTextMutedBrush}"/>
+						<TextBlock DockPanel.Dock="Left" Text="{DynamicResource LblUpdatingPreview}"
+											 IsVisible="{Binding IsPreviewBusy}" FontSize="11"
+											 VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource AppTextMutedBrush}" />
 
-						<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" ToolTip.Tip="{DynamicResource TipViewerControls}">
-							<Button Padding="10,4" CornerRadius="5" Click="ZoomOut_Click" Content="−"/>
+						<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4"
+												ToolTip.Tip="{DynamicResource TipViewerControls}">
+							<Button Padding="10,4" CornerRadius="5" Click="ZoomOut_Click" Content="−" />
 							<TextBlock x:Name="txtZoom" Width="52" TextAlignment="Center" VerticalAlignment="Center" FontSize="12"
-									   Foreground="{DynamicResource AppTextSecondaryBrush}"/>
-							<Button Padding="10,4" CornerRadius="5" Click="ZoomIn_Click" Content="+"/>
-							<Button Padding="10,4" CornerRadius="5" Click="ZoomFit_Click" Content="{DynamicResource BtnZoomFit}"/>
-							<Button Padding="10,4" CornerRadius="5" Click="ZoomActual_Click" Content="100%"/>
+												 Foreground="{DynamicResource AppTextSecondaryBrush}" />
+							<Button Padding="10,4" CornerRadius="5" Click="ZoomIn_Click" Content="+" />
+							<Button Padding="10,4" CornerRadius="5" Click="ZoomFit_Click" Content="{DynamicResource BtnZoomFit}" />
+							<Button Padding="10,4" CornerRadius="5" Click="ZoomActual_Click" Content="100%" />
 						</StackPanel>
 					</DockPanel>
 
 					<!-- The photo -->
 					<Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource AppWorkspaceBrush}" CornerRadius="6"
-							BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" ClipToBounds="True">
+									BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" ClipToBounds="True">
 						<local:CompareImageViewer x:Name="viewer" Before="{Binding BeforePreview}" After="{Binding AfterPreview}"
-												  IsPainting="{Binding IsRepairMode}" BrushSize="{Binding BrushSize}"
-												  IsTrimming="{Binding IsTrimMode}" Trim="{Binding TrimPreview}"/>
+																			IsPainting="{Binding IsRepairMode}" BrushSize="{Binding BrushSize}"
+																			IsTrimming="{Binding IsTrimMode}" Trim="{Binding TrimPreview}" />
 					</Border>
 
 					<!-- Sidebar: repair brush and the photo's settings; every change updates the photo -->
 					<Border Grid.Row="1" Grid.Column="2" Padding="12,10,4,10" CornerRadius="6"
-							Background="{DynamicResource AppCardBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+									Background="{DynamicResource AppCardBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+									BorderThickness="1">
 						<ScrollViewer>
 							<StackPanel Margin="0,0,8,0">
 								<!-- Repair brush -->
 								<StackPanel Spacing="8" Margin="0,0,0,14">
-									<ToggleButton IsChecked="{Binding IsRepairMode}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-												  Padding="10,6" CornerRadius="5" ToolTip.Tip="{DynamicResource TipRepairBrush}"
-												  Content="{DynamicResource BtnRepairBrush}"/>
+									<ToggleButton IsChecked="{Binding IsRepairMode}" HorizontalAlignment="Stretch"
+																HorizontalContentAlignment="Center"
+																Padding="10,6" CornerRadius="5" ToolTip.Tip="{DynamicResource TipRepairBrush}"
+																Content="{DynamicResource BtnRepairBrush}" />
 									<StackPanel Spacing="8" IsVisible="{Binding IsRepairMode}">
 										<TextBlock Text="{DynamicResource LblRepairHint}" TextWrapping="Wrap" FontSize="11"
-												   Foreground="{DynamicResource AppTextMutedBrush}"/>
+															 Foreground="{DynamicResource AppTextMutedBrush}" />
 										<Grid ColumnDefinitions="Auto, *">
-											<TextBlock Text="{DynamicResource LblBrushSize}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-											<Slider Grid.Column="1" Minimum="1" Maximum="50" Value="{Binding BrushSize}" VerticalAlignment="Center"/>
+											<TextBlock Text="{DynamicResource LblBrushSize}" VerticalAlignment="Center" Margin="0,0,10,0" />
+											<Slider Grid.Column="1" Minimum="1" Maximum="50" Value="{Binding BrushSize}"
+															VerticalAlignment="Center" />
 										</Grid>
 										<WrapPanel Orientation="Horizontal">
-											<TextBlock Text="{DynamicResource LblFillMethod}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+											<TextBlock Text="{DynamicResource LblFillMethod}" VerticalAlignment="Center" Margin="0,0,8,0" />
 											<RadioButton GroupName="FillMethod" IsChecked="{Binding !UseAiFill, Mode=OneWay}" Margin="0,0,8,0"
-														 Content="{DynamicResource OptQuickFill}" ToolTip.Tip="{DynamicResource TipQuickFill}"/>
+																	 Content="{DynamicResource OptQuickFill}"
+																	 ToolTip.Tip="{DynamicResource TipQuickFill}" />
 											<RadioButton GroupName="FillMethod" IsChecked="{Binding UseAiFill}" Margin="0,0,8,0"
-														 Content="{DynamicResource OptAiFill}" ToolTip.Tip="{DynamicResource TipAiFill}"/>
+																	 Content="{DynamicResource OptAiFill}" ToolTip.Tip="{DynamicResource TipAiFill}" />
 										</WrapPanel>
 										<TextBlock Text="{DynamicResource LblAiLoading}" IsVisible="{Binding IsAiModelLoading}"
-												   FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}"/>
+															 FontSize="11" Foreground="{DynamicResource AppTextMutedBrush}" />
 										<Border IsVisible="{Binding ShowAiDownload}" Padding="10" CornerRadius="6"
-											Background="{DynamicResource AppSubtleCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
-										<StackPanel Spacing="8">
-											<TextBlock Text="{DynamicResource MsgAiDownload}" TextWrapping="Wrap" FontSize="12"/>
-											<StackPanel Orientation="Horizontal" Spacing="8">
-												<Button Command="{Binding DownloadAiModelCommand}" IsVisible="{Binding !IsAiModelDownloading}" Padding="10,4"
-														Background="{DynamicResource AppButtonAccentBrush}" Foreground="{DynamicResource AppButtonAccentTextBrush}"
-														Content="{DynamicResource BtnDownloadAiModel}"/>
-												<ProgressBar IsVisible="{Binding IsAiModelDownloading}" Value="{Binding AiDownloadProgress}"
-															 Minimum="0" Maximum="100" Width="150" VerticalAlignment="Center" ShowProgressText="True"/>
-												<Button Command="{Binding CancelAiDownloadCommand}" IsVisible="{Binding IsAiModelDownloading}" Padding="10,4"
-														Content="{DynamicResource BtnCancelDownload}"/>
+														Background="{DynamicResource AppSubtleCardBrush}"
+														BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+											<StackPanel Spacing="8">
+												<TextBlock Text="{DynamicResource MsgAiDownload}" TextWrapping="Wrap" FontSize="12" />
+												<StackPanel Orientation="Horizontal" Spacing="8">
+													<Button Command="{Binding DownloadAiModelCommand}" IsVisible="{Binding !IsAiModelDownloading}"
+																	Padding="10,4"
+																	Background="{DynamicResource AppButtonAccentBrush}"
+																	Foreground="{DynamicResource AppButtonAccentTextBrush}"
+																	Content="{DynamicResource BtnDownloadAiModel}" />
+													<ProgressBar IsVisible="{Binding IsAiModelDownloading}" Value="{Binding AiDownloadProgress}"
+																			 Minimum="0" Maximum="100" Width="150" VerticalAlignment="Center"
+																			 ShowProgressText="True" />
+													<Button Command="{Binding CancelAiDownloadCommand}" IsVisible="{Binding IsAiModelDownloading}"
+																	Padding="10,4"
+																	Content="{DynamicResource BtnCancelDownload}" />
+												</StackPanel>
+												<TextBlock Text="{Binding AiDownloadError}"
+																	 IsVisible="{Binding AiDownloadError, Converter={x:Static ObjectConverters.IsNotNull}}"
+																	 TextWrapping="Wrap" FontSize="11"
+																	 Foreground="{DynamicResource AppDangerTextBrush}" />
 											</StackPanel>
-											<TextBlock Text="{Binding AiDownloadError}" IsVisible="{Binding AiDownloadError, Converter={x:Static ObjectConverters.IsNotNull}}"
-													   TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource AppDangerTextBrush}"/>
-										</StackPanel>
-									</Border>
+										</Border>
 										<ContentControl Content="{Binding SelectedPhoto}">
 											<ContentControl.ContentTemplate>
 												<DataTemplate x:DataType="vm:FinishPhotoViewModel">
 													<WrapPanel Orientation="Horizontal">
-														<Button Classes="preset" Margin="0,0,6,0" Command="{Binding UndoRepairCommand}" IsEnabled="{Binding HasRepairs}" Content="{DynamicResource BtnUndoStroke}"/>
-														<Button Classes="preset" Margin="0,0,8,0" Command="{Binding ClearRepairsCommand}" IsEnabled="{Binding HasRepairs}" Content="{DynamicResource BtnClearRepairs}"/>
-														<TextBlock Text="{Binding RepairCount}" VerticalAlignment="Center" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+														<Button Classes="preset" Margin="0,0,6,0" Command="{Binding UndoRepairCommand}"
+																		IsEnabled="{Binding HasRepairs}" Content="{DynamicResource BtnUndoStroke}" />
+														<Button Classes="preset" Margin="0,0,8,0" Command="{Binding ClearRepairsCommand}"
+																		IsEnabled="{Binding HasRepairs}" Content="{DynamicResource BtnClearRepairs}" />
+														<TextBlock Text="{Binding RepairCount}" VerticalAlignment="Center"
+																			 Foreground="{DynamicResource AppTextSecondaryBrush}" />
 													</WrapPanel>
 												</DataTemplate>
 											</ContentControl.ContentTemplate>
 										</ContentControl>
 									</StackPanel>
-									<TextBlock Text="{DynamicResource MsgRepairsOutdated}" IsVisible="{Binding RepairsOutdated}" TextWrapping="Wrap"
-											   FontSize="11" Foreground="{DynamicResource AppDangerTextBrush}"/>
+									<TextBlock Text="{DynamicResource MsgRepairsOutdated}" IsVisible="{Binding RepairsOutdated}"
+														 TextWrapping="Wrap"
+														 FontSize="11" Foreground="{DynamicResource AppDangerTextBrush}" />
 								</StackPanel>
 
-									<ContentControl Content="{Binding SelectedPhoto}">
-										<ContentControl.ContentTemplate>
-											<DataTemplate x:DataType="vm:FinishPhotoViewModel">
-												<StackPanel Spacing="2" Margin="0,0,10,0">
-													<!-- Presets -->
-													<TextBlock Classes="sectionTitle" Text="{DynamicResource LblPresets}" Margin="0,0,0,4"/>
-													<WrapPanel>
-														<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}" CommandParameter="faded" Content="{DynamicResource PresetFaded}"/>
-														<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}" CommandParameter="bw" Content="{DynamicResource PresetBlackAndWhite}"/>
-														<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}" CommandParameter="sepia" Content="{DynamicResource PresetSepia}"/>
-														<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}" CommandParameter="dust" Content="{DynamicResource PresetOnlyDust}"/>
-														<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}" CommandParameter="none" Content="{DynamicResource PresetNone}"/>
-													</WrapPanel>
+								<ContentControl Content="{Binding SelectedPhoto}">
+									<ContentControl.ContentTemplate>
+										<DataTemplate x:DataType="vm:FinishPhotoViewModel">
+											<StackPanel Spacing="2" Margin="0,0,10,0">
+												<!-- Presets -->
+												<TextBlock Classes="sectionTitle" Text="{DynamicResource LblPresets}" Margin="0,0,0,4" />
+												<WrapPanel>
+													<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}"
+																	CommandParameter="faded" Content="{DynamicResource PresetFaded}" />
+													<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}"
+																	CommandParameter="bw" Content="{DynamicResource PresetBlackAndWhite}" />
+													<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}"
+																	CommandParameter="sepia" Content="{DynamicResource PresetSepia}" />
+													<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}"
+																	CommandParameter="dust" Content="{DynamicResource PresetOnlyDust}" />
+													<Button Classes="preset" Margin="0,0,6,6" Command="{Binding ApplyPresetCommand}"
+																	CommandParameter="none" Content="{DynamicResource PresetNone}" />
+												</WrapPanel>
 
-													<!-- The print's border -->
-													<TextBlock Classes="sectionTitle" Text="{DynamicResource LblBorder}"/>
-													<CheckBox IsChecked="{Binding TrimWhiteBorders}" Content="{DynamicResource LblTrimBorders}" ToolTip.Tip="{DynamicResource TipTrimBorders}"/>
-													<StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,4">
-														<ToggleButton Padding="10,4" CornerRadius="5" Content="{DynamicResource BtnAdjustTrim}" ToolTip.Tip="{DynamicResource TipAdjustTrim}"
-																	  IsChecked="{Binding $parent[UserControl].((vm:FinishStageViewModel)DataContext).IsTrimMode}"/>
-														<Button Padding="10,4" CornerRadius="5" Content="{DynamicResource BtnAutoTrim}" ToolTip.Tip="{DynamicResource TipAutoTrim}"
-																IsVisible="{Binding HasManualTrim}"
-																Command="{Binding $parent[UserControl].((vm:FinishStageViewModel)DataContext).ResetTrimCommand}"/>
-													</StackPanel>
-
-													<!-- Automatic restoration -->
-													<TextBlock Classes="sectionTitle" Text="{DynamicResource LblAutomatic}"/>
-													<Grid ColumnDefinitions="Auto, *, Auto">
-														<CheckBox Grid.Column="0" IsChecked="{Binding RestoreColors}" Content="{DynamicResource LblAutoRestore}"/>
-														<ComboBox Grid.Column="2" SelectedIndex="{Binding StrengthIndex}" IsEnabled="{Binding RestoreColors}" MinWidth="130">
-															<ComboBoxItem Content="{DynamicResource StrengthGentle}"/>
-															<ComboBoxItem Content="{DynamicResource StrengthNormal}"/>
-															<ComboBoxItem Content="{DynamicResource StrengthStrong}"/>
-														</ComboBox>
-													</Grid>
-													<WrapPanel Margin="24,0,0,0" IsEnabled="{Binding RestoreColors}">
-														<CheckBox Margin="0,0,14,0" IsChecked="{Binding AutoWhiteBalance}" Content="{DynamicResource LblAutoWhiteBalance}"/>
-														<CheckBox Margin="0,0,14,0" IsChecked="{Binding AutoContrast}" Content="{DynamicResource LblAutoContrast}"/>
-														<CheckBox IsChecked="{Binding AutoSaturation}" Content="{DynamicResource LblAutoSaturation}"/>
-													</WrapPanel>
-
-													<!-- Photo type -->
-													<Grid ColumnDefinitions="Auto, *, Auto" Margin="0,8,0,0">
-														<TextBlock Grid.Column="0" Text="{DynamicResource LblPhotoType}" VerticalAlignment="Center"/>
-														<ComboBox Grid.Column="2" SelectedIndex="{Binding ColorModeIndex}" MinWidth="230">
-															<ComboBoxItem Content="{DynamicResource ColorModeAuto}"/>
-															<ComboBoxItem Content="{DynamicResource ColorModeColor}"/>
-															<ComboBoxItem Content="{DynamicResource ColorModeKeepTone}"/>
-															<ComboBoxItem Content="{DynamicResource ColorModeNeutral}"/>
-														</ComboBox>
-													</Grid>
-
-													<CheckBox Margin="0,6,0,0" IsChecked="{Binding RemoveDust}" Content="{DynamicResource LblRemoveDust}"/>
-
-													<!-- Manual adjustments -->
-													<Grid ColumnDefinitions="*, Auto">
-														<TextBlock Grid.Column="0" Classes="sectionTitle" Text="{DynamicResource LblAdjustments}"/>
-														<Button Grid.Column="1" Classes="preset" VerticalAlignment="Bottom" Command="{Binding ResetAdjustmentsCommand}" Content="{DynamicResource BtnResetAdjustments}"/>
-													</Grid>
-													<Grid ColumnDefinitions="110, *, 40" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
-														<TextBlock Grid.Row="0" Text="{DynamicResource LblBrightness}" VerticalAlignment="Center"/>
-														<Slider Grid.Row="0" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Brightness}" IsSnapToTickEnabled="True" TickFrequency="1"/>
-														<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Brightness, StringFormat='{}{0:0}'}" VerticalAlignment="Center" TextAlignment="Right"/>
-
-														<TextBlock Grid.Row="1" Text="{DynamicResource LblContrast}" VerticalAlignment="Center"/>
-														<Slider Grid.Row="1" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Contrast}" IsSnapToTickEnabled="True" TickFrequency="1"/>
-														<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Contrast, StringFormat='{}{0:0}'}" VerticalAlignment="Center" TextAlignment="Right"/>
-
-														<TextBlock Grid.Row="2" Text="{DynamicResource LblWarmth}" VerticalAlignment="Center"/>
-														<Slider Grid.Row="2" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Warmth}" IsSnapToTickEnabled="True" TickFrequency="1"/>
-														<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Warmth, StringFormat='{}{0:0}'}" VerticalAlignment="Center" TextAlignment="Right"/>
-
-														<TextBlock Grid.Row="3" Text="{DynamicResource LblTint}" VerticalAlignment="Center"/>
-														<Slider Grid.Row="3" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Tint}" IsSnapToTickEnabled="True" TickFrequency="1"/>
-														<TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding Tint, StringFormat='{}{0:0}'}" VerticalAlignment="Center" TextAlignment="Right"/>
-
-														<TextBlock Grid.Row="4" Text="{DynamicResource LblSaturation}" VerticalAlignment="Center"/>
-														<Slider Grid.Row="4" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Saturation}" IsSnapToTickEnabled="True" TickFrequency="1"/>
-														<TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Saturation, StringFormat='{}{0:0}'}" VerticalAlignment="Center" TextAlignment="Right"/>
-													</Grid>
+												<!-- The print's border -->
+												<TextBlock Classes="sectionTitle" Text="{DynamicResource LblBorder}" />
+												<CheckBox IsChecked="{Binding TrimWhiteBorders}" Content="{DynamicResource LblTrimBorders}"
+																	ToolTip.Tip="{DynamicResource TipTrimBorders}" />
+												<StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,4">
+													<ToggleButton Padding="10,4" CornerRadius="5" Content="{DynamicResource BtnAdjustTrim}"
+																				ToolTip.Tip="{DynamicResource TipAdjustTrim}"
+																				IsChecked="{Binding $parent[UserControl].((vm:FinishStageViewModel)DataContext).IsTrimMode}" />
+													<Button Padding="10,4" CornerRadius="5" Content="{DynamicResource BtnAutoTrim}"
+																	ToolTip.Tip="{DynamicResource TipAutoTrim}"
+																	IsVisible="{Binding HasManualTrim}"
+																	Command="{Binding $parent[UserControl].((vm:FinishStageViewModel)DataContext).ResetTrimCommand}" />
 												</StackPanel>
-											</DataTemplate>
-										</ContentControl.ContentTemplate>
-									</ContentControl>
+
+												<!-- Automatic restoration -->
+												<TextBlock Classes="sectionTitle" Text="{DynamicResource LblAutomatic}" />
+												<Grid ColumnDefinitions="Auto, *, Auto">
+													<CheckBox Grid.Column="0" IsChecked="{Binding RestoreColors}"
+																		Content="{DynamicResource LblAutoRestore}" />
+													<ComboBox Grid.Column="2" SelectedIndex="{Binding StrengthIndex}"
+																		IsEnabled="{Binding RestoreColors}" MinWidth="130">
+														<ComboBoxItem Content="{DynamicResource StrengthGentle}" />
+														<ComboBoxItem Content="{DynamicResource StrengthNormal}" />
+														<ComboBoxItem Content="{DynamicResource StrengthStrong}" />
+													</ComboBox>
+												</Grid>
+												<WrapPanel Margin="24,0,0,0" IsEnabled="{Binding RestoreColors}">
+													<CheckBox Margin="0,0,14,0" IsChecked="{Binding AutoWhiteBalance}"
+																		Content="{DynamicResource LblAutoWhiteBalance}" />
+													<CheckBox Margin="0,0,14,0" IsChecked="{Binding AutoContrast}"
+																		Content="{DynamicResource LblAutoContrast}" />
+													<CheckBox IsChecked="{Binding AutoSaturation}"
+																		Content="{DynamicResource LblAutoSaturation}" />
+												</WrapPanel>
+
+												<!-- Photo type -->
+												<Grid ColumnDefinitions="Auto, *, Auto" Margin="0,8,0,0">
+													<TextBlock Grid.Column="0" Text="{DynamicResource LblPhotoType}" VerticalAlignment="Center" />
+													<ComboBox Grid.Column="2" SelectedIndex="{Binding ColorModeIndex}" MinWidth="230">
+														<ComboBoxItem Content="{DynamicResource ColorModeAuto}" />
+														<ComboBoxItem Content="{DynamicResource ColorModeColor}" />
+														<ComboBoxItem Content="{DynamicResource ColorModeKeepTone}" />
+														<ComboBoxItem Content="{DynamicResource ColorModeNeutral}" />
+													</ComboBox>
+												</Grid>
+
+												<CheckBox Margin="0,6,0,0" IsChecked="{Binding RemoveDust}"
+																	Content="{DynamicResource LblRemoveDust}" />
+
+												<!-- Manual adjustments -->
+												<Grid ColumnDefinitions="*, Auto">
+													<TextBlock Grid.Column="0" Classes="sectionTitle" Text="{DynamicResource LblAdjustments}" />
+													<Button Grid.Column="1" Classes="preset" VerticalAlignment="Bottom"
+																	Command="{Binding ResetAdjustmentsCommand}"
+																	Content="{DynamicResource BtnResetAdjustments}" />
+												</Grid>
+												<Grid ColumnDefinitions="110, *, 40" RowDefinitions="Auto, Auto, Auto, Auto, Auto">
+													<TextBlock Grid.Row="0" Text="{DynamicResource LblBrightness}" VerticalAlignment="Center" />
+													<Slider Grid.Row="0" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Brightness}"
+																	IsSnapToTickEnabled="True" TickFrequency="1" />
+													<TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Brightness, StringFormat='{}{0:0}'}"
+																		 VerticalAlignment="Center" TextAlignment="Right" />
+
+													<TextBlock Grid.Row="1" Text="{DynamicResource LblContrast}" VerticalAlignment="Center" />
+													<Slider Grid.Row="1" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Contrast}"
+																	IsSnapToTickEnabled="True" TickFrequency="1" />
+													<TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Contrast, StringFormat='{}{0:0}'}"
+																		 VerticalAlignment="Center" TextAlignment="Right" />
+
+													<TextBlock Grid.Row="2" Text="{DynamicResource LblWarmth}" VerticalAlignment="Center" />
+													<Slider Grid.Row="2" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Warmth}"
+																	IsSnapToTickEnabled="True" TickFrequency="1" />
+													<TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Warmth, StringFormat='{}{0:0}'}"
+																		 VerticalAlignment="Center" TextAlignment="Right" />
+
+													<TextBlock Grid.Row="3" Text="{DynamicResource LblTint}" VerticalAlignment="Center" />
+													<Slider Grid.Row="3" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Tint}"
+																	IsSnapToTickEnabled="True" TickFrequency="1" />
+													<TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding Tint, StringFormat='{}{0:0}'}"
+																		 VerticalAlignment="Center" TextAlignment="Right" />
+
+													<TextBlock Grid.Row="4" Text="{DynamicResource LblSaturation}" VerticalAlignment="Center" />
+													<Slider Grid.Row="4" Grid.Column="1" Minimum="-100" Maximum="100" Value="{Binding Saturation}"
+																	IsSnapToTickEnabled="True" TickFrequency="1" />
+													<TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Saturation, StringFormat='{}{0:0}'}"
+																		 VerticalAlignment="Center" TextAlignment="Right" />
+												</Grid>
+											</StackPanel>
+										</DataTemplate>
+									</ContentControl.ContentTemplate>
+								</ContentControl>
 							</StackPanel>
 						</ScrollViewer>
 					</Border>
 
 					<!-- Filmstrip: every photo, to switch quickly -->
-					<ListBox x:Name="lstFilmstrip" Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0" ItemsSource="{Binding VisiblePhotos}"
-							 SelectedItem="{Binding SelectedPhoto}" Background="Transparent"
-							 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+					<ListBox x:Name="lstFilmstrip" Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0"
+									 ItemsSource="{Binding VisiblePhotos}"
+									 SelectedItem="{Binding SelectedPhoto}" Background="Transparent"
+									 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+									 ScrollViewer.VerticalScrollBarVisibility="Disabled">
 						<ListBox.ItemsPanel>
 							<ItemsPanelTemplate>
-								<StackPanel Orientation="Horizontal"/>
+								<StackPanel Orientation="Horizontal" />
 							</ItemsPanelTemplate>
 						</ListBox.ItemsPanel>
 						<ListBox.ItemTemplate>
 							<DataTemplate x:DataType="vm:FinishPhotoViewModel">
-								<Image Source="{Binding Thumbnail}" Height="72" MaxWidth="110" Stretch="Uniform" ToolTip.Tip="{Binding Title}"/>
+								<Image Source="{Binding Thumbnail}" Height="72" MaxWidth="110" Stretch="Uniform"
+											 ToolTip.Tip="{Binding Title}" />
 							</DataTemplate>
 						</ListBox.ItemTemplate>
 					</ListBox>

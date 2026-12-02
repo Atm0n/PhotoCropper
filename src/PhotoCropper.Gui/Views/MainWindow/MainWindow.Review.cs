@@ -1,7 +1,6 @@
-using Avalonia.Interactivity;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.ViewModels;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui;
 

@@ -1,9 +1,9 @@
+using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhotoCropper.Core;
 using PhotoCropper.Gui.Services;
-using System.Collections.ObjectModel;
 
 namespace PhotoCropper.Gui.ViewModels;
 

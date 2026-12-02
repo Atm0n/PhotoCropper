@@ -1,5 +1,5 @@
-using PhotoCropper.Core.Updates;
 using System.Net;
+using PhotoCropper.Core.Updates;
 
 namespace PhotoCropper.Core.Tests.Updates;
 

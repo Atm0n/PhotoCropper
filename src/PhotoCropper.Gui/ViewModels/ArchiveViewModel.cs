@@ -1,9 +1,9 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
-using System.Collections.ObjectModel;
-using System.Globalization;
 
 namespace PhotoCropper.Gui.ViewModels;
 

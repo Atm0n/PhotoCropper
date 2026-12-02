@@ -1,7 +1,7 @@
+using System.Diagnostics;
 using Avalonia.Threading;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
-using System.Diagnostics;
 
 namespace PhotoCropper.Gui;
 

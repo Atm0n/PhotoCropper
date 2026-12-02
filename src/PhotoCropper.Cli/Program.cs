@@ -1,8 +1,8 @@
+using System.Runtime.CompilerServices;
 using OpenCvSharp;
 using PhotoCropper.Cli.Models;
 using PhotoCropper.Cli.Parsing;
 using PhotoCropper.Cli.Services;
-using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("PhotoCropper.Cli.Tests")]
 

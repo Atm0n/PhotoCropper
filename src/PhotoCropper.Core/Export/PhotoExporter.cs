@@ -1,6 +1,6 @@
+using System.Collections.Concurrent;
 using OpenCvSharp;
 using PhotoCropper.Core.Common;
-using System.Collections.Concurrent;
 
 namespace PhotoCropper.Core.Export;
 

@@ -1,7 +1,7 @@
+using System.Globalization;
 using PhotoCropper.Cli.Models;
 using PhotoCropper.Core.Export;
 using Spectre.Console;
-using System.Globalization;
 
 namespace PhotoCropper.Cli.Services;
 
