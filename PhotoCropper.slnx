@@ -17,11 +17,13 @@
     <Project Path="src/PhotoCropper.Cli/PhotoCropper.Cli.csproj" />
     <Project Path="src/PhotoCropper.Core/PhotoCropper.Core.csproj" />
     <Project Path="src/PhotoCropper.Gui/PhotoCropper.Gui.csproj" />
+    <Project Path="src/PhotoCropper.OfflineAlbumCreator/PhotoCropper.OfflineAlbumCreator.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PhotoCropper.Cli.Tests/PhotoCropper.Cli.Tests.csproj" />
     <Project Path="tests/PhotoCropper.Core.Tests/PhotoCropper.Core.Tests.csproj" />
     <Project Path="tests/PhotoCropper.Gui.Tests/PhotoCropper.Gui.Tests.csproj" />
+    <Project Path="tests/PhotoCropper.OfflineAlbumCreator.Tests/PhotoCropper.OfflineAlbumCreator.Tests.csproj" />
     <Project Path="tests/PhotoCropper.TestHelpers/PhotoCropper.TestHelpers.csproj" />
   </Folder>
   <Folder Name="/tools/">

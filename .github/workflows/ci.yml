@@ -102,6 +102,9 @@ jobs:
       - name: Run CLI Tests
         run: dotnet run --project tests/PhotoCropper.Cli.Tests/PhotoCropper.Cli.Tests.csproj -c Release --no-build -- -parallelMode none
 
+      - name: Run Offline Gallery Tests
+        run: dotnet run --project tests/PhotoCropper.OfflineAlbumCreator.Tests/PhotoCropper.OfflineAlbumCreator.Tests.csproj -c Release --no-build -- -parallelMode none
+
       - name: Run GUI Tests
         run: |
           if [[ "$RUNNER_OS" == "Linux" ]]; then

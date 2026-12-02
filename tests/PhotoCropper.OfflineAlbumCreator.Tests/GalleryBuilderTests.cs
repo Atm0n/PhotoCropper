@@ -1,0 +1,141 @@
+using System.Text.Json;
+
+namespace PhotoCropper.OfflineAlbumCreator.Tests;
+
+public sealed class GalleryBuilderTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), $"GalleryBuilderTests_{Guid.NewGuid():N}", "Family");
+
+    public GalleryBuilderTests() => Directory.CreateDirectory(_root);
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(Path.GetDirectoryName(_root)!, recursive: true);
+        }
+        catch (IOException)
+        {
+            // Still in use; the OS temp folder is cleaned up eventually.
+        }
+    }
+
+    [Fact]
+    public void BuildShouldMakeAnAlbumOfEveryFolderWithPhotosParentsFirst()
+    {
+        Touch("loose.jpg");
+        Touch("Summer/a.jpg");
+        Touch("Summer/Beach/b.png");
+        Touch("Christmas/c.webp");
+        Directory.CreateDirectory(Path.Combine(_root, "Empty"));
+
+        var result = GalleryBuilder.Build(_root);
+
+        result.AlbumCount.ShouldBe(4);
+        result.PhotoCount.ShouldBe(4);
+        result.OutputPath.ShouldBe(Path.Combine(_root, GalleryBuilder.DefaultFileName));
+        var albums = ReadAlbums(result.OutputPath);
+        albums.Select(a => a.Name).ShouldBe(["Family", "Christmas", "Summer", "Summer / Beach"]);
+        albums[3].Photos.ShouldBe(["Summer/Beach/b.png"]);
+    }
+
+    [Fact]
+    public void BuildShouldUseTheGivenTitleForTheGalleryAndTheTopFolderAlbum()
+    {
+        Touch("loose.jpg");
+
+        var result = GalleryBuilder.Build(_root, "Grandma's photos");
+
+        using var data = ReadData(result.OutputPath);
+        data.RootElement.GetProperty("title").GetString().ShouldBe("Grandma's photos");
+        ReadAlbums(result.OutputPath)[0].Name.ShouldBe("Grandma's photos");
+    }
+
+    [Fact]
+    public void BuildShouldSortNumbersInNamesAsPeopleDo()
+    {
+        Touch("img10.jpg");
+        Touch("IMG1.jpg");
+        Touch("img2.jpg");
+
+        var result = GalleryBuilder.Build(_root);
+
+        ReadAlbums(result.OutputPath)[0].Photos.ShouldBe(["IMG1.jpg", "img2.jpg", "img10.jpg"]);
+    }
+
+    [Fact]
+    public void BuildShouldSkipDotFoldersAndReportPhotosBrowsersCantShow()
+    {
+        Touch(".thumbnails/t.jpg");
+        Touch("Phone/a.jpg");
+        Touch("Phone/b.HEIC");
+        Touch("Phone/scan.tif");
+        Touch("Phone/notes.txt");
+
+        var result = GalleryBuilder.Build(_root);
+
+        result.AlbumCount.ShouldBe(1);
+        result.PhotoCount.ShouldBe(1);
+        result.Unsupported.ShouldBe(["Phone/b.HEIC", "Phone/scan.tif"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void BuildShouldKeepNamesFromBreakingOutOfThePageScript()
+    {
+        Touch("a.jpg");
+
+        var result = GalleryBuilder.Build(_root, "</script><script>alert(1)</script>");
+
+        string html = File.ReadAllText(result.OutputPath);
+        html.Split("</script>").Length.ShouldBe(2, "only the page's own script may close");
+        using var data = ReadData(result.OutputPath);
+        data.RootElement.GetProperty("title").GetString().ShouldBe("</script><script>alert(1)</script>");
+    }
+
+    [Fact]
+    public void BuildingAgainShouldReplaceThePageAndNotListIt()
+    {
+        Touch("a.jpg");
+        GalleryBuilder.Build(_root);
+        Touch("b.jpg");
+
+        var result = GalleryBuilder.Build(_root);
+
+        result.PhotoCount.ShouldBe(2);
+        Directory.GetFiles(_root, "*.html").Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void BuildShouldRefuseAFolderThatDoesNotExist()
+    {
+        Should.Throw<DirectoryNotFoundException>(() => GalleryBuilder.Build(Path.Combine(_root, "missing")));
+    }
+
+    private void Touch(string relativePath)
+    {
+        string path = Path.Combine(_root, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, []);
+    }
+
+    /// <summary>The album list the page carries, as JSON after "const DATA = ".</summary>
+    private static JsonDocument ReadData(string htmlPath)
+    {
+        const string marker = "const DATA = ";
+        string html = File.ReadAllText(htmlPath);
+        int start = html.IndexOf(marker, StringComparison.Ordinal);
+        start.ShouldBeGreaterThan(0);
+        start += marker.Length;
+        int end = html.IndexOf(";\n", start, StringComparison.Ordinal);
+        if (end < 0) end = html.IndexOf(";\r\n", start, StringComparison.Ordinal);
+        return JsonDocument.Parse(html[start..end]);
+    }
+
+    private static List<(string Name, string[] Photos)> ReadAlbums(string htmlPath)
+    {
+        using var data = ReadData(htmlPath);
+        return [.. data.RootElement.GetProperty("albums").EnumerateArray().Select(a => (
+            a.GetProperty("name").GetString()!,
+            a.GetProperty("photos").EnumerateArray().Select(p => p.GetString()!).ToArray()))];
+    }
+}
