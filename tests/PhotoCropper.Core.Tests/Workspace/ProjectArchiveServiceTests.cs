@@ -46,8 +46,11 @@ public sealed class ProjectArchiveServiceTests : IDisposable
         AddFinal("a.jpg");
         AddFinal("c.jpg.tmp");
         AddFinal(".hidden");
-        string hidden = AddFinal("thumbs.db");
-        File.SetAttributes(hidden, FileAttributes.Hidden);
+        if (OperatingSystem.IsWindows())
+        {
+            // Only Windows has a hidden attribute; elsewhere a leading dot is what hides a file.
+            File.SetAttributes(AddFinal("thumbs.db"), FileAttributes.Hidden);
+        }
 
         var plan = ProjectArchiveService.Plan(_project, _archive);
 

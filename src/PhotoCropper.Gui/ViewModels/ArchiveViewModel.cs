@@ -263,17 +263,22 @@ internal sealed partial class ArchiveViewModel : ObservableObject
 
         Error = string.Empty;
         var known = Projects.Select(p => p.Folder).ToList();
-        var projects = await Task.Run(() => FindProjects(folder));
-        if (projects.Count == 0)
+        // Looking through the folder reads each project's session, so it runs off the UI thread. It takes moments
+        // and the window offers no way to stop it, so it isn't cancellable.
+        var (projectCount, found) = await Task.Run(() =>
+        {
+            var projects = FindProjects(folder);
+            var items = projects
+                .Where(f => !known.Any(k => RecentProjects.SameFolder(k, f)))
+                .Select(f => ArchiveProjectItem.Inspect(f, _host.GetArchiveRecord(f)))
+                .ToList();
+            return (projects.Count, items);
+        }, CancellationToken.None);
+        if (projectCount == 0)
         {
             Error = LocalizationService.Format(ResourceKeys.MsgArchiveNoProjects, "No PhotoCropper projects were found in '{0}'.", folder);
             return;
         }
-
-        var found = await Task.Run(() => projects
-            .Where(f => !known.Any(k => RecentProjects.SameFolder(k, f)))
-            .Select(f => ArchiveProjectItem.Inspect(f, _host.GetArchiveRecord(f)))
-            .ToList());
         // Ready to send: the ones with photos that haven't been archived yet.
         foreach (var item in found) Add(item, item.HasPhotos && !item.IsArchived);
     }
