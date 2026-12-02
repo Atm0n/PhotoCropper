@@ -119,6 +119,43 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     }
 
     [Fact]
+    public void RenameFinalsShouldWorkOutTheTypeOfPhotosFromOlderProjectsFirst()
+    {
+        // A project from before 3.5: exported as "scan_0001_1.jpg", no type recorded.
+        using var grey = new Mat(40, 60, MatType.CV_8UC3, new Scalar(120, 120, 120));
+        var photo = Save((grey, Box(100, 100)))[0];
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
+        photo.Style = PhotoStyle.Unknown;
+        var options = new FinalRenderOptions();
+
+        PhotoPipelineService.GetMisnamedFinals(_workDir, _session, options).ShouldBe([photo]);
+        PhotoPipelineService.RenameFinals(_workDir, _session, options).ShouldBe(1);
+
+        photo.Style.ShouldBe(PhotoStyle.BlackAndWhite);
+        Path.GetFileName(Full(photo.Final!)).ShouldBe($"{ProjectName}_1 BW_0001_001.jpg");
+        photo.IsFinalStale.ShouldBeFalse("renaming isn't a change to the photo");
+    }
+
+    [Fact]
+    public void ChangingAPhotosTypeShouldMoveItToItsNewGroupOnTheNextRename()
+    {
+        using var a = Photo(100);
+        var photo = Save((a, Box(100, 100)))[0];
+        photo.Style = PhotoStyle.Color;
+        var options = new FinalRenderOptions();
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, options);
+        PhotoPipelineService.GetMisnamedFinals(_workDir, _session, options).ShouldBeEmpty();
+
+        photo.Style = PhotoStyle.Sepia;
+        photo.StyleSetByUser = true;
+
+        PhotoPipelineService.GetMisnamedFinals(_workDir, _session, options).ShouldBe([photo]);
+        PhotoPipelineService.RenameFinals(_workDir, _session, options).ShouldBe(1);
+        Path.GetFileName(Full(photo.Final!)).ShouldBe($"{ProjectName}_2 Sepia_0001_001.jpg");
+        Directory.GetFiles(ProjectWorkspaceService.GetFinalDirectory(_workDir)).Length.ShouldBe(1);
+    }
+
+    [Fact]
     public void RenameFinalsShouldLetPhotosSwapNamesWithoutCopyNumbers()
     {
         using var a = Photo(100);
