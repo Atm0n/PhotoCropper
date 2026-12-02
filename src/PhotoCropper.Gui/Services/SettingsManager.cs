@@ -27,6 +27,12 @@ internal sealed class UserSettings
 
     /// <summary>Projects opened recently, newest first (see <see cref="RecentProjects"/>).</summary>
     public IReadOnlyList<string> RecentProjectFolders { get; set; } = [];
+
+    /// <summary>The folder projects were last sent to with "Send to archive".</summary>
+    public string? ArchiveDirectory { get; set; }
+
+    /// <summary>When and where each project was last sent to the archive, by project folder.</summary>
+    public IReadOnlyDictionary<string, ArchiveRecord> ArchivedProjects { get; set; } = new Dictionary<string, ArchiveRecord>();
     public string? SelectedScannerId { get; set; }
     public int ScannerDpi { get; set; } = AppConstants.DefaultScannerDpi;
     public string ScannerPageSize { get; set; } = AppConstants.DefaultScannerPageSize;
@@ -44,6 +50,13 @@ internal sealed class UserSettings
     public bool PlaySoundOnCompletion { get; set; }
     public DateTime? LastUpdateCheckUtc { get; set; }
     public bool CheckForUpdatesAutomatically { get; set; } = true;
+}
+
+/// <summary>A project's last "Send to archive": the folder its photos were copied to, and when.</summary>
+internal sealed class ArchiveRecord
+{
+    public string Destination { get; set; } = string.Empty;
+    public DateTime ArchivedUtc { get; set; }
 }
 
 internal sealed class SettingsManager

@@ -228,5 +228,8 @@ public sealed class StartViewModelTests : IDisposable
             GalleriesShown++;
             return Task.CompletedTask;
         }
+        public int ArchiveOpened { get; private set; }
+
+        public Task ShowArchiveForProjectsAsync() { ArchiveOpened++; return Task.CompletedTask; }
     }
 }

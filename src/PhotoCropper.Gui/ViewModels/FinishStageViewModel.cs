@@ -998,6 +998,19 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
         }
     }
 
+    /// <summary>
+    /// Exports what is not exported yet (the archive gets the Final folder, so it should be complete), then opens
+    /// "Send to archive" for this project.
+    /// </summary>
+    [RelayCommand]
+    private async Task SendToArchive()
+    {
+        if (_host.WorkDirectory is not { } workDir) return;
+        var stale = Photos.Where(p => p.IsStale).ToList();
+        if (stale.Count > 0) await ExportRowsAsync(stale);
+        await _host.ShowArchiveAsync(workDir);
+    }
+
     [RelayCommand]
     private void OpenFinalFolder()
     {
