@@ -37,7 +37,7 @@ internal sealed partial class MainWindow
 
     private async Task LoadScansFromPathsAsync(IEnumerable<string> paths)
     {
-        undoHistory.Clear();
+        _undoHistory.Clear();
         var options = _cropsVm.GetDetectionOptions();
         var newSessions = new List<ScanSessionItem>();
 
@@ -74,7 +74,7 @@ internal sealed partial class MainWindow
     {
         UpdateEmptyStateVisibility();
         RefreshStages();
-        if (ScanSessions.Count == 0 || isLoading) return;
+        if (ScanSessions.Count == 0 || _isLoading) return;
         await _cropsVm.LoadCurrentScanAsync();
     }
 
@@ -88,7 +88,7 @@ internal sealed partial class MainWindow
     /// </summary>
     private async Task DeleteScanAtAsync(int index)
     {
-        if (isLoading || _isNavigating || index < 0 || index >= ScanSessions.Count) return;
+        if (_isLoading || _isNavigating || index < 0 || index >= ScanSessions.Count) return;
 
         string filePath = ScanSessions[index].FilePath;
         string fileName = Path.GetFileName(filePath);
@@ -96,7 +96,7 @@ internal sealed partial class MainWindow
         _sessionManager.RemoveAt(index);
 
         // Undo entries refer to scans by position, which just shifted.
-        undoHistory.Clear();
+        _undoHistory.Clear();
 
         var settings = SettingsManager.Instance.Settings;
         if (!string.IsNullOrEmpty(settings.WorkDirectory) && Directory.Exists(settings.WorkDirectory))

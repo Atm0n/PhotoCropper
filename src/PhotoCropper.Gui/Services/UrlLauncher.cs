@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
-using System.Diagnostics;
 using System.ComponentModel;
+using System.Diagnostics;
 
 namespace PhotoCropper.Gui.Services;
 

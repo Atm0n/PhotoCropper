@@ -1,11 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Scanning;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
 using System.Diagnostics;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui;
 
@@ -45,7 +45,7 @@ internal sealed partial class MainWindow
     /// <returns>The staged scan files (empty if nothing was scanned).</returns>
     private async Task<IReadOnlyList<string>> ScanNewAsync()
     {
-        if (isLoading) return [];
+        if (_isLoading) return [];
 
         // 1. Scans always go into a project.
         string workDir = await EnsureProjectAsync() ?? string.Empty;

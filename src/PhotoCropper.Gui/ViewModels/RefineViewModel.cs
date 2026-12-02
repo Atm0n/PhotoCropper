@@ -1,13 +1,13 @@
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PhotoCropper.Core.Common;
-using Cv2 = OpenCvSharp.Cv2;
 using PhotoCropper.Core;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Gui.Services;
 using System.Drawing;
 using Bitmap = Avalonia.Media.Imaging.Bitmap;
+using Cv2 = OpenCvSharp.Cv2;
 
 namespace PhotoCropper.Gui.ViewModels;
 

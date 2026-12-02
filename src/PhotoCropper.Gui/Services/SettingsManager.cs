@@ -75,8 +75,8 @@ internal sealed class ArchiveRecord
 
 internal sealed class SettingsManager
 {
-    private static readonly Lazy<SettingsManager> _instance = new(() => new SettingsManager());
-    public static SettingsManager Instance => _instance.Value;
+    private static readonly Lazy<SettingsManager> LazyInstance = new(() => new SettingsManager());
+    public static SettingsManager Instance => LazyInstance.Value;
 
     private readonly string _settingsDirectory;
     private readonly string _settingsFilePath;

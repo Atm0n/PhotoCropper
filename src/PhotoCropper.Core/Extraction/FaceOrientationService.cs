@@ -23,15 +23,11 @@ public static class FaceOrientationService
     // 10-11: Right Corner of Mouth (X, Y)
     // 12-13: Left Corner of Mouth (X, Y)
     // 14: Confidence Score
-    // private const int YuNetBboxXIndex = 0;
-    // private const int YuNetBboxYIndex = 1;
-    private const int YuNetBboxWidthIndex = 2;
     private const int YuNetBboxHeightIndex = 3;
     private const int YuNetRightEyeXIndex = 4;
     private const int YuNetRightEyeYIndex = 5;
     private const int YuNetLeftEyeXIndex = 6;
     private const int YuNetLeftEyeYIndex = 7;
-    // private const int YuNetNoseXIndex = 8;
     private const int YuNetNoseYIndex = 9;
     private const int YuNetMouthRightXIndex = 10;
     private const int YuNetMouthRightYIndex = 11;
@@ -308,7 +304,6 @@ public static class FaceOrientationService
             float score = values[i * cols + YuNetConfidenceIndex];
             if (score < scoreThreshold) continue;
 
-            float faceW = values[i * cols + YuNetBboxWidthIndex];
             float faceH = values[i * cols + YuNetBboxHeightIndex];
 
             float rightEyeX = values[i * cols + YuNetRightEyeXIndex];
