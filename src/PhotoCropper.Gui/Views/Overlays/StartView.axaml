@@ -116,7 +116,15 @@
 							BorderThickness="1" BorderBrush="{DynamicResource AppDangerTextBrush}">
 						<TextBlock Text="{Binding OpenError}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource AppDangerTextBrush}"/>
 					</Border>
-					<TextBlock Text="{DynamicResource LblRecentProjects}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+					<Grid ColumnDefinitions="*, Auto">
+						<TextBlock Grid.Column="0" Text="{DynamicResource LblRecentProjects}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+								   Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+						<Button Grid.Column="1" Command="{Binding SendToArchiveCommand}" Padding="12,6" CornerRadius="6"
+								ToolTip.Tip="{DynamicResource TipSendProjectsToArchive}"
+								Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+							<TextBlock Text="{DynamicResource BtnSendProjectsToArchive}" FontSize="13"/>
+						</Button>
+					</Grid>
 					<TextBlock Text="{DynamicResource LblNoRecentProjects}" IsVisible="{Binding !HasRecent}" FontSize="13"
 							   Foreground="{DynamicResource AppTextMutedBrush}"/>
 					<ItemsControl ItemsSource="{Binding Recent}">

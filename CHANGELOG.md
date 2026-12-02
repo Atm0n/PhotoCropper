@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Send to archive**: copies a project's finished photos (its Final folder) into your archive folder, in a folder named after the project. Use **Send to archive…** in Finish for the open project, which exports any photos not exported yet first. Or use **Send to archive…** on the start screen for many projects at once: **Add projects from a folder…** lists every project in a folder, and **Not archived yet** ticks the ones still to send.
+  - The archive folder is remembered, and each project shows when it was last archived.
+  - If the archive already has that project's folder, you choose each time: update it (copy new and changed photos, deleting nothing), make a new folder ("Name (2)"), or skip the project, optionally for all remaining projects.
+  - Projects are only read, never changed.
+
 ## [3.4.0] - 2026-12-02
 
 ### Added

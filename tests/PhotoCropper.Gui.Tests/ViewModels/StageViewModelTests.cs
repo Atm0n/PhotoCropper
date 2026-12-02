@@ -98,6 +98,34 @@ public sealed class StageViewModelTests : IDisposable
         vm.ExportCommand.CanExecute(null).ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task FinishStageSendToArchiveShouldExportWhatIsNotExportedThenOpenTheArchiveWindow()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        using var vm = Finish();
+        vm.Refresh();
+
+        await vm.SendToArchiveCommand.ExecuteAsync(null);
+
+        // The archive gets the Final folder, so it is brought up to date first.
+        vm.Photos[0].IsStale.ShouldBeFalse();
+        File.Exists(vm.Photos[0].Photo.Final!.GetFullPath(_workDir)).ShouldBeTrue();
+        _host.Archived.ShouldBe([_workDir]);
+    }
+
+    [Fact]
+    public async Task FinishStageSendToArchiveWithEverythingExportedShouldNotExportAgain()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        using var vm = Finish();
+        vm.Refresh();
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        await vm.SendToArchiveCommand.ExecuteAsync(null);
+
+        _host.Notified.Count.ShouldBe(1);
+        _host.Archived.ShouldBe([_workDir]);
+    }
     /// <summary>A Finish view-model that commits changes and renders previews immediately (no timers in tests).</summary>
     private FinishStageViewModel Finish(FakeHost? host = null) =>
         new(host ?? _host) { ChangeDebounce = TimeSpan.Zero, FullQualityDelay = TimeSpan.Zero };
@@ -860,5 +888,7 @@ public sealed class StageViewModelTests : IDisposable
         public List<(string Message, bool Succeeded)> Notified { get; } = [];
         public void NotifyExportCompleted(string message, bool succeeded) => Notified.Add((message, succeeded));
         public void OpenFolder(string path) { }
+        public List<string> Archived { get; } = [];
+        public Task ShowArchiveAsync(string projectFolder) { Archived.Add(projectFolder); return Task.CompletedTask; }
     }
 }
