@@ -202,6 +202,8 @@
 								ToolTip.Tip="{DynamicResource TipPreviousPhoto}" Content="‹"/>
 						<Button DockPanel.Dock="Left" Command="{Binding NextPhotoCommand}" Padding="10,4" Margin="4,0,0,0" CornerRadius="5"
 								ToolTip.Tip="{DynamicResource TipNextPhoto}" Content="›"/>
+						<TextBlock DockPanel.Dock="Left" Text="{Binding PhotoCounterText}" Margin="10,0,0,0" VerticalAlignment="Center"
+								   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AppAccentBrush}"/>
 						<Button DockPanel.Dock="Left" Command="{Binding RotateCounterClockwiseCommand}" Padding="10,4" Margin="8,0,0,0" CornerRadius="5"
 								ToolTip.Tip="{DynamicResource TipRotateCcw}" Content="↺"/>
 						<Button DockPanel.Dock="Left" Command="{Binding RotateClockwiseCommand}" Padding="10,4" Margin="4,0,0,0" CornerRadius="5"
