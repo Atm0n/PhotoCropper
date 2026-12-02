@@ -1,5 +1,6 @@
 using OpenCvSharp;
 using PhotoCropper.Core.Export;
+using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
 
@@ -40,6 +41,119 @@ public sealed class PhotoPipelineServiceTests : IDisposable
             [.. photos.Select(p => new CroppedPhotoInput(p.Image, p.Crop))], RestorationSettings.None);
 
     private string Full(ProjectFile file) => file.GetFullPath(_workDir);
+
+    /// <summary>
+    /// The pre-3.5 names ("scan_0001_1.jpg"): the tests of how finals are written and replaced use them, since they
+    /// don't depend on the (random) name of the test's project folder.
+    /// </summary>
+    private static readonly FinalRenderOptions Legacy = new() { FileNamePattern = "{original}_{index}" };
+
+    private string ProjectName => ProjectWorkspaceService.GetProjectName(_workDir);
+
+    [Fact]
+    public void RenderFinalByDefaultShouldNameThePhotoAfterItsProjectTypeScanAndNumber()
+    {
+        using var a = Photo(100);
+        using var b = Photo(150);
+        var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        photos[0].Style = PhotoStyle.Color;
+        photos[1].Style = PhotoStyle.BlackAndWhite;
+
+        PhotoPipelineService.RenderFinals(_workDir, _session, photos, new FinalRenderOptions(), onFailure: null);
+
+        photos.Select(p => Path.GetFileName(Full(p.Final!))).ShouldBe([$"{ProjectName}_3 Colour_0001_001.jpg", $"{ProjectName}_1 BW_0001_002.jpg"]);
+    }
+
+    [Fact]
+    public void RenderFinalShouldLookAtThePhotoWhenItsTypeIsNotKnown()
+    {
+        using var grey = new Mat(40, 60, MatType.CV_8UC3, new Scalar(120, 120, 120));
+        var photo = Save((grey, Box(100, 100)))[0];
+        photo.Style.ShouldBe(PhotoStyle.Unknown);
+
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+
+        photo.Style.ShouldBe(PhotoStyle.BlackAndWhite);
+        Path.GetFileName(Full(photo.Final!)).ShouldBe($"{ProjectName}_1 BW_0001_001.jpg");
+    }
+
+    [Fact]
+    public void SaveCroppedPhotosWithANewImageShouldForgetAGuessedTypeButKeepAChosenOne()
+    {
+        using var a = Photo(100);
+        using var b = Photo(150);
+        var first = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        first[0].Style = PhotoStyle.Sepia;
+        first[1].Style = PhotoStyle.Sepia;
+        first[1].StyleSetByUser = true;
+
+        using var a2 = Photo(200);
+        using var b2 = Photo(220);
+        var again = Save((a2, Box(100, 100)), (b2, Box(300, 300)));
+
+        again[0].Style.ShouldBe(PhotoStyle.Unknown);
+        again[1].Style.ShouldBe(PhotoStyle.Sepia);
+    }
+
+    [Fact]
+    public void RenameFinalsShouldGiveExportedPhotosTheCurrentPatternWithoutRenderingThemAgain()
+    {
+        using var a = Photo(100);
+        using var b = Photo(150);
+        var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, onFailure: null);
+        photos[0].Style = PhotoStyle.Sepia;
+        photos[1].Style = PhotoStyle.BlackAndWhite;
+        byte[] firstBytes = File.ReadAllBytes(Full(photos[0].Final!));
+        var options = new FinalRenderOptions();
+
+        PhotoPipelineService.GetMisnamedFinals(_workDir, _session, options).Count.ShouldBe(2);
+        PhotoPipelineService.RenameFinals(_workDir, _session, options).ShouldBe(2);
+
+        string finalDir = ProjectWorkspaceService.GetFinalDirectory(_workDir);
+        Directory.GetFiles(finalDir).Select(Path.GetFileName).Order()
+            .ShouldBe([$"{ProjectName}_1 BW_0001_002.jpg", $"{ProjectName}_2 Sepia_0001_001.jpg"]);
+        File.ReadAllBytes(Full(photos[0].Final!)).ShouldBe(firstBytes);
+        photos.ShouldAllBe(p => !p.IsFinalStale && p.Final!.IsUnchangedOnDisk(_workDir));
+        PhotoPipelineService.GetMisnamedFinals(_workDir, _session, options).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void RenameFinalsShouldLetPhotosSwapNamesWithoutCopyNumbers()
+    {
+        using var a = Photo(100);
+        using var b = Photo(150);
+        var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        // Exported as "x_1" and "x_2", then the files swapped: each photo's right name is held by the other one.
+        PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy with { FileNamePattern = "x_{index}" }, onFailure: null);
+        string firstFile = Full(photos[0].Final!);
+        File.Move(firstFile, firstFile + ".tmp");
+        File.Move(Full(photos[1].Final!), firstFile);
+        File.Move(firstFile + ".tmp", Full(photos[1].Final!));
+        // Records follow the swap: photo 1's file is now named "x_2".
+        photos[0].Final = ProjectFile.FromDisk(_workDir, Path.Combine(Path.GetDirectoryName(firstFile)!, "x_2.jpg"));
+        photos[1].Final = ProjectFile.FromDisk(_workDir, firstFile);
+
+        PhotoPipelineService.RenameFinals(_workDir, _session, Legacy with { FileNamePattern = "x_{index}" }).ShouldBe(2);
+
+        photos.Select(p => Path.GetFileName(Full(p.Final!))).ShouldBe(["x_1.jpg", "x_2.jpg"]);
+    }
+
+    [Fact]
+    public void RenameFinalsShouldLeaveFilesTheUserChangedOrMovedElsewhere()
+    {
+        using var a = Photo(100);
+        using var b = Photo(150);
+        var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, onFailure: null);
+        photos[1].Style = PhotoStyle.Color;
+        File.AppendAllText(Full(photos[0].Final!), "edited");
+
+        PhotoPipelineService.RenameFinals(_workDir, _session, new FinalRenderOptions()).ShouldBe(1);
+
+        Path.GetFileName(Full(photos[0].Final!)).ShouldBe("scan_0001_1.jpg");
+        Path.GetFileName(Full(photos[1].Final!)).ShouldBe($"{ProjectName}_3 Colour_0001_002.jpg");
+    }
 
     [Fact]
     public void SaveCroppedPhotosShouldAssignStableIdsAndWriteLosslessPngsToCropped()
@@ -108,7 +222,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         var photo = Save((a, Box(100, 100)))[0];
         photo.IsFinalStale.ShouldBeTrue();
 
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
 
         Path.GetFileName(Full(photo.Final!)).ShouldBe("scan_0001_1.jpg");
         Path.GetDirectoryName(Full(photo.Final!)).ShouldBe(ProjectWorkspaceService.GetFinalDirectory(_workDir));
@@ -123,7 +237,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         {
             var photos = Save([.. images.Select((m, i) => (m, Box(20 + i * 3, 20 + i * 3, 10, 10)))]);
 
-            int written = PhotoPipelineService.RenderFinals(_workDir, _session, photos, new FinalRenderOptions(), onFailure: null);
+            int written = PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, onFailure: null);
 
             written.ShouldBe(photos.Count);
             photos.Select(p => Path.GetFileName(Full(p.Final!))).ShouldBe(photos.Select(p => $"scan_0001_{p.Number}.jpg"));
@@ -145,7 +259,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         File.Delete(Full(photos[1].Cropped!));
         var failed = new List<ProjectPhoto>();
 
-        int written = PhotoPipelineService.RenderFinals(_workDir, _session, photos, new FinalRenderOptions(), (photo, _) => failed.Add(photo));
+        int written = PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, (photo, _) => failed.Add(photo));
 
         written.ShouldBe(2);
         failed.ShouldBe([photos[1]]);
@@ -163,7 +277,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         var photos = Save((a, Box(100, 100)), (b, Box(300, 300)), (c, Box(200, 50)));
         File.Delete(Full(photos[1].Cropped!));
 
-        Should.Throw<FileNotFoundException>(() => PhotoPipelineService.RenderFinals(_workDir, _session, photos, new FinalRenderOptions(), onFailure: null));
+        Should.Throw<FileNotFoundException>(() => PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, onFailure: null));
 
         photos[0].Final.ShouldNotBeNull();
         photos[2].Final.ShouldBeNull();
@@ -174,11 +288,11 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     {
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
 
         photo.Restoration = new RestorationSettings { RestoreColors = true };
         photo.IsFinalStale.ShouldBeTrue();
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
         photo.IsFinalStale.ShouldBeFalse();
 
         using var changed = Photo(180);
@@ -191,9 +305,9 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     {
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
 
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions { Format = "PNG" });
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy with { Format = "PNG" });
 
         Directory.GetFiles(ProjectWorkspaceService.GetFinalDirectory(_workDir)).Select(Path.GetFileName)
             .ShouldBe(["scan_0001_1.png"]);
@@ -211,7 +325,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
 
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
 
         Path.GetFileName(Full(photo.Final!)).ShouldBe("scan_0001_1.jpg");
         Directory.GetFiles(finalDir).Select(Path.GetFileName).Order().ShouldBe(["scan_0001_1.jpg", "scan_0001_10.jpg"]);
@@ -238,11 +352,11 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     {
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
         File.WriteAllText(Full(photo.Final!), "edited outside the app");
         photo.Restoration = new RestorationSettings { RestoreColors = true };
 
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
 
         Directory.GetFiles(ProjectWorkspaceService.GetFinalDirectory(_workDir)).Select(Path.GetFileName).ShouldBe(["scan_0001_1.jpg"]);
     }
@@ -253,7 +367,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         using var a = Photo(100);
         using var b = Photo(150);
         var photos = Save((a, Box(100, 100)), (b, Box(300, 100)));
-        var options = new FinalRenderOptions { FileNamePattern = "{original}" }; // both are "scan_0001.jpg"
+        var options = Legacy with { FileNamePattern = "{original}" }; // both are "scan_0001.jpg"
 
         PhotoPipelineService.RenderFinal(_workDir, _session, photos[0], options);
         PhotoPipelineService.RenderFinal(_workDir, _session, photos[1], options);
@@ -272,7 +386,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
 
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions { OutputDirectory = outside });
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy with { OutputDirectory = outside });
 
         Path.GetFileName(Full(photo.Final!)).ShouldBe("scan_0001_1 (1).jpg");
         File.ReadAllText(Path.Combine(outside, "scan_0001_1.jpg")).ShouldBe("the user's own file");
@@ -285,7 +399,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         using (var img = Photo(120)) Cv2.ImWrite(source, img);
 
         var photo = PhotoPipelineService.ImportPhoto(_workDir, _session, source, RestorationSettings.None);
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions { FileNamePattern = "{original}" });
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy with { FileNamePattern = "{original}" });
 
         photo.Id.ShouldBe("import_0001");
         photo.ScanRelativePath.ShouldBeNull();
@@ -298,7 +412,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     {
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
         string cropped = Full(photo.Cropped!);
         string final = Full(photo.Final!);
 
@@ -315,7 +429,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     {
         using var a = Photo(100);
         var photo = Save((a, Box(100, 100)))[0];
-        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, Legacy);
         string final = Full(photo.Final!);
         File.WriteAllText(final, "edited by the user");
 

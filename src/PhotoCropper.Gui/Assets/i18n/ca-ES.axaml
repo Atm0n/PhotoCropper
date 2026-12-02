@@ -109,6 +109,14 @@
 	<sys:String x:Key="BtnExportFinal">Exportar a Final</sys:String>
 	<sys:String x:Key="BtnImportPhotos">Importar fotos…</sys:String>
 	<sys:String x:Key="BtnOpenFinalFolder">Obrir la carpeta Final</sys:String>
+	<sys:String x:Key="TipTokenProject">El nom del projecte (el de la seva carpeta), perquè les fotos de projectes diferents no comparteixin mai nom</sys:String>
+	<sys:String x:Key="MsgRenamingFinals">Reanomenant {0} fotos...</sys:String>
+	<sys:String x:Key="MsgFinalsRenamed">S&apos;han reanomenat {0} fotos segons el patró de noms.</sys:String>
+	<sys:String x:Key="TipTokenScan">El número de l&apos;escaneig, p. ex. 0003 per a scan_0003</sys:String>
+	<sys:String x:Key="MenuPhotoType">Tipus de foto</sys:String>
+	<sys:String x:Key="MenuStyleAutomatic">Automàtic (detectar de nou)</sys:String>
+	<sys:String x:Key="TipTokenType">El tipus de foto, numerat perquè els noms ordenin primer blanc i negre, després sepia i després color (1 BW, 2 Sepia, 3 Colour)</sys:String>
+	<sys:String x:Key="StageFinishToRename">{0} per reanomenar</sys:String>
 	<sys:String x:Key="BtnSendToArchive">Envia a l'arxiu…</sys:String>
 	<sys:String x:Key="TipSendToArchive">Copia les fotos acabades d'aquest projecte a la teva carpeta d'arxiu, en una carpeta amb el nom del projecte. Les fotos encara no exportades s'exporten primer.</sys:String>
 	<sys:String x:Key="BtnSendProjectsToArchive">🗄️ Envia a l'arxiu…</sys:String>

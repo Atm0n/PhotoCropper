@@ -71,19 +71,29 @@
 						<TextBlock Text="{DynamicResource LblFileNamePattern}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AppAccentBrush}"/>
 						<Grid ColumnDefinitions="Auto, *">
 							<ComboBox Grid.Column="0" x:Name="cbNamingPreset" Width="150" Margin="0,0,8,0" SelectionChanged="CbNamingPreset_SelectionChanged" Focusable="False" FontSize="11">
+								<ComboBoxItem Content="{}{project}_{type}_{scan}_{index:03}"/>
 								<ComboBoxItem Content="{}{original}_{index}"/>
 								<ComboBoxItem Content="{}{original}_{index:02}"/>
 								<ComboBoxItem Content="{}{year}_{original}_{index:02}"/>
 								<ComboBoxItem Content="{}{year}_{index:02}"/>
 								<ComboBoxItem Content="{}{original}_photo_{index}"/>
 							</ComboBox>
-							<TextBox Grid.Column="1" x:Name="txtFileNamePattern" Text="{}{original}_{index}" 
+							<TextBox Grid.Column="1" x:Name="txtFileNamePattern" Text="{}{project}_{type}_{scan}_{index:03}" 
 									 TextChanged="TxtFileNamePattern_TextChanged" FontSize="11" 
 									 Background="{DynamicResource AppCardBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}" 
 									 Foreground="{DynamicResource AppTextPrimaryBrush}"/>
 						</Grid>
 
 						<WrapPanel Orientation="Horizontal" Margin="0,2">
+							<Button x:Name="btnTokenProject" Click="BtnToken_Click" Tag="{}{project}" Content="+ {project}" 
+									Padding="5,2" Margin="0,0,4,2" FontSize="10" Background="{DynamicResource AppCardBackgroundBrush}" 
+									Foreground="{DynamicResource AppTextSecondaryBrush}" ToolTip.Tip="{DynamicResource TipTokenProject}" Focusable="False" CornerRadius="3"/>
+							<Button x:Name="btnTokenScan" Click="BtnToken_Click" Tag="{}{scan}" Content="+ {scan}" 
+									Padding="5,2" Margin="0,0,4,2" FontSize="10" Background="{DynamicResource AppCardBackgroundBrush}" 
+									Foreground="{DynamicResource AppTextSecondaryBrush}" ToolTip.Tip="{DynamicResource TipTokenScan}" Focusable="False" CornerRadius="3"/>
+							<Button x:Name="btnTokenType" Click="BtnToken_Click" Tag="{}{type}" Content="+ {type}" 
+									Padding="5,2" Margin="0,0,4,2" FontSize="10" Background="{DynamicResource AppCardBackgroundBrush}" 
+									Foreground="{DynamicResource AppTextSecondaryBrush}" ToolTip.Tip="{DynamicResource TipTokenType}" Focusable="False" CornerRadius="3"/>
 							<Button x:Name="btnTokenOriginal" Click="BtnToken_Click" Tag="{}{original}" Content="+ {original}" 
 									Padding="5,2" Margin="0,0,4,2" FontSize="10" Background="{DynamicResource AppCardBackgroundBrush}" 
 									Foreground="{DynamicResource AppTextSecondaryBrush}" ToolTip.Tip="{DynamicResource TipTokenOriginal}" Focusable="False" CornerRadius="3"/>
@@ -101,7 +111,7 @@
 									Foreground="{DynamicResource AppTextSecondaryBrush}" ToolTip.Tip="{DynamicResource TipTokenTotal}" Focusable="False" CornerRadius="3"/>
 						</WrapPanel>
 
-						<TextBlock x:Name="txtNamingPreview" Text="Preview: Scan001_1.jpg" FontSize="11" FontStyle="Italic" 
+						<TextBlock x:Name="txtNamingPreview" Text="Preview: Album_1 BW_0001_001.jpg" FontSize="11" FontStyle="Italic" 
 								   Foreground="{DynamicResource AppAccentBrush}" Margin="2,0,0,0"/>
 					</StackPanel>
 				</Border>

@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - If the archive already has that project's folder, you choose each time: update it (copy new and changed photos, deleting nothing), make a new folder ("Name (2)"), or skip the project, optionally for all remaining projects.
   - Projects are only read, never changed.
 
+### Changed
+- **Photo names no longer clash between projects, and sort by type**: finished photos are now named after their project, type, scan and photo number, e.g. `Album 1987_1 BW_0001_003.jpg` instead of `scan_0001_1.jpg` in every project. Photos from several projects can go in one folder, and in Explorer or the offline gallery (both sort by name) they come black and white first (`1 BW`), then sepia (`2 Sepia`), then colour (`3 Colour`, faded colour prints included), each group in scan order. The new `{project}`, `{type}` and `{scan}` tokens are in Export settings, and the new pattern is the first preset.
+  - Each photo's type is found automatically, as the Finish filters already did, and is now kept in the project. If it's wrong, right-click the photo in Finish → **Photo type** (with photos marked, it changes all of them); **Automatic** goes back to the detected type.
+  - If your settings still have the old default `{original}_{index}`, they switch to the new pattern once. A pattern you chose yourself is kept.
+  - Already exported photos are renamed to the current pattern on the next **Export** in Finish (Finish shows how many are "to rename"); they are not rendered again. Photos you edited in Final are left alone.
+  - CLI: `--project` uses the new pattern unless `--pattern` is given, and renames earlier exports the same way.
+
 ## [3.4.0] - 2026-12-02
 
 ### Added

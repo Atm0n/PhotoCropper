@@ -42,6 +42,20 @@ internal sealed class UserSettings
     /// <summary>Darken the scan outside the boxes in Crops, so what will be cropped stands out.</summary>
     public bool DimOutsideBoxes { get; set; }
     public string FileNamePattern { get; set; } = AppConstants.DefaultNamingPattern;
+
+    /// <summary>The settings have been through the 3.5 switch to project file names (see <see cref="UpgradeFileNamePattern"/>).</summary>
+    public bool FileNamePatternUpgraded { get; set; }
+
+    /// <summary>
+    /// Settings from before 3.5 that still have the old default name pattern (never chosen, only inherited) move to
+    /// the project pattern, once: its names don't clash between projects. A pattern chosen later is kept.
+    /// </summary>
+    public void UpgradeFileNamePattern()
+    {
+        if (FileNamePatternUpgraded) return;
+        if (FileNamePattern == AppConstants.LegacyNamingPattern) FileNamePattern = AppConstants.DefaultNamingPattern;
+        FileNamePatternUpgraded = true;
+    }
     public int? DefaultYear { get; set; }
     public string? DefaultDescription { get; set; }
     public bool ApplyYearToAllScans { get; set; } = true;
@@ -109,6 +123,7 @@ internal sealed class SettingsManager
                 var loaded = JsonSerializer.Deserialize<UserSettings>(json, _jsonOptions);
                 if (loaded != null)
                 {
+                    loaded.UpgradeFileNamePattern();
                     Settings = loaded;
                     return;
                 }

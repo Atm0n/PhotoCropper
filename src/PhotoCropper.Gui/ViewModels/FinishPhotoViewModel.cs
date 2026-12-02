@@ -29,6 +29,13 @@ internal sealed partial class FinishPhotoViewModel : ObservableObject
 
     public bool HasStyle => Style != PhotoStyle.Unknown;
 
+    /// <summary>Raised when the user picks a type for this photo (null: find it automatically again).</summary>
+    public event Action<FinishPhotoViewModel, PhotoStyle?>? StyleChosen;
+
+    /// <summary>Sets the photo's type by hand, when the automatic one is wrong (the card's right-click menu).</summary>
+    [RelayCommand]
+    private void ChooseStyle(PhotoStyle? style) => StyleChosen?.Invoke(this, style);
+
     public string StyleText => FinishStageViewModel.StyleName(Style);
 
     public string Title => Photo.Id;
