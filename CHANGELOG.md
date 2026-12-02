@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Offline photo gallery (CLI)**: `PhotoCropperCli --gallery <folder> [--title "..."]` writes a `gallery.html` into a photo folder, where every folder with photos becomes an album. Share the whole folder (zip, USB stick) and anyone can open `gallery.html` in a browser, on a computer or phone, with no internet or install. It shows album cards, a photo grid, and a full-screen viewer with arrows, keyboard and swipe. Run it again after adding or removing photos. HEIC, TIFF and RAW files, which browsers can't show, are listed and left out.
+
 ## [3.4.0] - 2026-12-02
 
 ### Added
