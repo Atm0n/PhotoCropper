@@ -207,5 +207,9 @@ public sealed class StartViewModelTests : IDisposable
         }
 
         public void ForgetRecentProject(string folder) => Forgotten.Add(folder);
+
+        public int ArchiveOpened { get; private set; }
+
+        public Task ShowArchiveForProjectsAsync() { ArchiveOpened++; return Task.CompletedTask; }
     }
 }

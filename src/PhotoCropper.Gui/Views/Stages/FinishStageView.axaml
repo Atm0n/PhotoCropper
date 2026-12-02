@@ -79,6 +79,11 @@
 						Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
 					<TextBlock Text="{DynamicResource BtnOpenFinalFolder}"/>
 				</Button>
+				<Button Command="{Binding SendToArchiveCommand}" Padding="12,8" CornerRadius="6"
+						ToolTip.Tip="{DynamicResource TipSendToArchive}"
+						Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+					<TextBlock Text="{DynamicResource BtnSendToArchive}"/>
+				</Button>
 				<TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Margin="10,0,0,0"
 						   Foreground="{DynamicResource AppTextSecondaryBrush}"/>
 			</StackPanel>

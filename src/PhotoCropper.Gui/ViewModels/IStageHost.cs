@@ -60,4 +60,7 @@ internal interface IStageHost
     void NotifyExportCompleted(string message, bool succeeded);
 
     void OpenFolder(string path);
+
+    /// <summary>Opens "Send to archive" for the project, to copy its Final photos into the archive folder.</summary>
+    Task ShowArchiveAsync(string projectFolder);
 }

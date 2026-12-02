@@ -254,6 +254,27 @@ public static partial class ProjectWorkspaceService
         return session;
     }
 
+    /// <summary>
+    /// Reads a project's session without migrating or saving it, for a look at a project that isn't open (it may
+    /// be open in another window). Null when there is no readable session.
+    /// </summary>
+    public static WorkspaceSessionState? PeekSession(string workDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
+
+        string sessionPath = GetSessionFilePath(workDirectory);
+        if (!File.Exists(sessionPath)) return null;
+        try
+        {
+            using var stream = new FileStream(sessionPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return JsonSerializer.Deserialize<WorkspaceSessionState>(stream, JsonOptions);
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     public static bool HasRecoverableSession(string workDirectory)
     {
         if (string.IsNullOrWhiteSpace(workDirectory) || !Directory.Exists(workDirectory))

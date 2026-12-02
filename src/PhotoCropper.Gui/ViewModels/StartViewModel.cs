@@ -28,6 +28,9 @@ internal interface IStartHost
     Task<bool> OpenProjectAsync(string folder, bool restoreOnly);
 
     void ForgetRecentProject(string folder);
+
+    /// <summary>Opens "Send to archive", to copy the finished photos of any projects into the archive folder.</summary>
+    Task ShowArchiveForProjectsAsync();
 }
 
 /// <summary>One project in the start screen's recent list.</summary>
@@ -253,6 +256,9 @@ internal sealed partial class StartViewModel(IStartHost host) : ObservableObject
         Recent.Remove(item);
         OnPropertyChanged(nameof(HasRecent));
     }
+
+    [RelayCommand]
+    private Task SendToArchive() => host.ShowArchiveForProjectsAsync();
 
     /// <summary>Leaves the screen for the project that is already open.</summary>
     [RelayCommand]
