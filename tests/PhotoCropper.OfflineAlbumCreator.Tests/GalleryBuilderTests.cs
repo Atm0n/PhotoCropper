@@ -106,6 +106,40 @@ public sealed class GalleryBuilderTests : IDisposable
     }
 
     [Fact]
+    public void ScanShouldFindTheAlbumsWithoutWritingAnything()
+    {
+        Touch("a.jpg");
+        Touch("Summer/b.jpg");
+        Touch("Summer/c.heic");
+
+        var content = GalleryBuilder.Scan(_root, "  Family photos  ");
+
+        content.Title.ShouldBe("Family photos");
+        content.Albums.Count.ShouldBe(2);
+        content.PhotoCount.ShouldBe(2);
+        content.Unsupported.ShouldBe(["Summer/c.heic"]);
+        Directory.GetFiles(_root, "*.html").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void WriteShouldShowChangesMadeToTheScannedContent()
+    {
+        Touch("Summer/b.jpg");
+        var content = GalleryBuilder.Scan(_root);
+        var renamed = content with { Albums = [content.Albums[0] with { Name = "Beach holidays" }] };
+
+        var result = GalleryBuilder.Write(renamed);
+
+        ReadAlbums(result.OutputPath)[0].Name.ShouldBe("Beach holidays");
+    }
+
+    [Fact]
+    public void DefaultTitleShouldBeTheFolderName()
+    {
+        GalleryBuilder.DefaultTitle(_root + Path.DirectorySeparatorChar).ShouldBe("Family");
+    }
+
+    [Fact]
     public void BuildShouldRefuseAFolderThatDoesNotExist()
     {
         Should.Throw<DirectoryNotFoundException>(() => GalleryBuilder.Build(Path.Combine(_root, "missing")));

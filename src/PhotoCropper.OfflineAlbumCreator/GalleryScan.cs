@@ -1,5 +1,3 @@
-using System.Text;
-using System.Text.Json;
 using PhotoCropper.OfflineAlbumCreator.Models;
 
 namespace PhotoCropper.OfflineAlbumCreator;
@@ -29,30 +27,6 @@ internal sealed class GalleryScan(string root, string title)
     public List<string> Unsupported { get; } = [];
 
     public void Collect() => Collect(root);
-
-    public string ToJson()
-    {
-        // Utf8JsonWriter's default encoder escapes <, > and &, so names can't close the <script> the JSON sits in.
-        using var stream = new MemoryStream();
-        using (var json = new Utf8JsonWriter(stream))
-        {
-            json.WriteStartObject();
-            json.WriteString("title", title);
-            json.WriteStartArray("albums");
-            foreach (Album album in Albums)
-            {
-                json.WriteStartObject();
-                json.WriteString("name", album.Name);
-                json.WriteStartArray("photos");
-                foreach (string photo in album.Photos) json.WriteStringValue(photo);
-                json.WriteEndArray();
-                json.WriteEndObject();
-            }
-            json.WriteEndArray();
-            json.WriteEndObject();
-        }
-        return Encoding.UTF8.GetString(stream.ToArray());
-    }
 
     private void Collect(string dir)
     {
