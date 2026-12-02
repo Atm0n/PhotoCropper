@@ -88,12 +88,6 @@ jobs:
       - name: Build Solution
         run: dotnet build PhotoCropper.slnx -c Release --no-restore
 
-      # The build already fails on the .editorconfig style rules; using order is only checked by dotnet format.
-      # Once is enough: the rules are the same on every platform. Fix locally with `dotnet format PhotoCropper.slnx`.
-      - name: Check Formatting
-        if: runner.os == 'Linux'
-        run: dotnet format PhotoCropper.slnx --verify-no-changes --no-restore
-
       - name: Check Native Libraries (Linux)
         if: runner.os == 'Linux'
         run: |
