@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Offline photo gallery in the app**: the start screen has a fourth card, **Create offline gallery**. It opens its own window, apart from projects: choose a photo folder, check the title (the folder's name by default) and how many albums and photos it holds, then create `gallery.html` in it. When it's done, buttons open the gallery or the folder. The Help window describes it.
+- **Gallery albums nest and adapt**: subfolders appear inside their parent album and can be expanded or collapsed. Card size follows how many albums there are (big cards for a few, smaller ones for many), and a switch shows the albums as cards or as a compact list. Inside an album there is a breadcrumb trail and a collapsible album sidebar, which becomes a slide-in menu on phones. A theme menu (System, Light, Dark) follows the computer's setting by default. The page remembers these choices.
 - **Offline photo gallery (CLI)**: `PhotoCropperCli --gallery <folder> [--title "..."]` writes a `gallery.html` into a photo folder, where every folder with photos becomes an album. Share the whole folder (zip, USB stick) and anyone can open `gallery.html` in a browser, on a computer or phone, with no internet or install. It shows album cards, a photo grid, and a full-screen viewer with arrows, keyboard and swipe. Run it again after adding or removing photos. HEIC, TIFF and RAW files, which browsers can't show, are listed and left out.
 
 ## [3.4.0] - 2026-12-02
