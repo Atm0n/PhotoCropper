@@ -23,8 +23,8 @@ internal sealed partial class FinishStageView : UserControl
             if (e.Property == CompareImageViewer.ZoomProperty) txtZoom.Text = $"{viewer.Zoom * 100:0}%";
         };
 
-        // Ctrl+click / Shift+click on a photo marks it for the bulk actions instead of opening it. Tunnel, so the
-        // list box doesn't select (open) the photo first.
+        // Ctrl+click / Shift+click on a photo marks it for the bulk actions, and a right-click shows its menu, instead
+        // of opening it. Tunnel, so the list box doesn't select (open) the photo first.
         lstPhotos.AddHandler(PointerPressedEvent, OnPhotoPointerPressed, RoutingStrategies.Tunnel);
 
         // Tunnel: the editor's keys work wherever the focus is inside this view.
@@ -51,6 +51,14 @@ internal sealed partial class FinishStageView : UserControl
 
     private void OnPhotoPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        // A right-click opens the photo's menu (it opens on release); the list box would otherwise select the photo,
+        // which opens it in the editor behind the menu.
+        if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed)
+        {
+            e.Handled = true;
+            return;
+        }
+
         bool control = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         if (!control && !shift) return;
