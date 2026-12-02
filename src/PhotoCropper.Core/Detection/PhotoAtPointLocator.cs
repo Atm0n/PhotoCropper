@@ -57,12 +57,15 @@ public static class PhotoAtPointLocator
         ArgumentNullException.ThrowIfNull(otherBoxes);
         if (scan.Empty() || point.X < 0 || point.Y < 0 || point.X >= scan.Width || point.Y >= scan.Height) return null;
 
+        // The searches below all start from the same scan and the same other photos: what they share is made once.
+        using var inputs = new ScanInputs(scan, otherBoxes);
+
         // Painting over a dark scanner bezel can also paint over a dark photo touching the scan's edge, so a
         // search that finds nothing is repeated on the scan as it is.
-        var found = Find(scan, point, options, otherBoxes, neutralizeBezels: true, onPage: null, out var paper, out var surroundings, out var pageBox);
+        var found = Find(inputs, point, options, otherBoxes, neutralizeBezels: true, onPage: null, out var paper, out var surroundings, out var pageBox);
         if (found == null && paper == null)
         {
-            found = Find(scan, point, options, otherBoxes, neutralizeBezels: false, onPage: null, out paper, out surroundings, out pageBox);
+            found = Find(inputs, point, options, otherBoxes, neutralizeBezels: false, onPage: null, out paper, out surroundings, out pageBox);
         }
 
         // An album page (photos stuck on coloured paper) on the scanner bed is itself a clean rectangle around the
@@ -71,7 +74,7 @@ public static class PhotoAtPointLocator
         if (paper is { } paperHsv)
         {
             var onPaper = options with { CustomBackgroundColorHsv = CvInterop.ToColor(paperHsv) };
-            var inner = Find(scan, point, onPaper, otherBoxes, neutralizeBezels: false, pageBox, out _, out _, out _);
+            var inner = Find(inputs, point, onPaper, otherBoxes, neutralizeBezels: false, pageBox, out _, out _, out _);
             if (inner is { } photo && (found is not { } page || Area(photo) < MaxPhotoOnPage * Area(page)))
             {
                 found = photo;
@@ -83,7 +86,7 @@ public static class PhotoAtPointLocator
         if (!onPaperFound && found is { } picture && surroundings is { } paperAround)
         {
             var onPaper = options with { CustomBackgroundColorHsv = CvInterop.ToColor(paperAround) };
-            var print = Find(scan, point, onPaper, otherBoxes, neutralizeBezels: false, onPage: null, out _, out _, out _);
+            var print = Find(inputs, point, onPaper, otherBoxes, neutralizeBezels: false, onPage: null, out _, out _, out _);
             if (print is { } whole && Area(whole) >= 1.02 * Area(picture) && Area(whole) <= MaxPrintGrowth * Area(picture))
             {
                 found = whole;
@@ -92,7 +95,7 @@ public static class PhotoAtPointLocator
             {
                 // That search can stop at the picture again (its border and the bed beyond the paper look alike).
                 // The border is then the smooth band between the picture and the paper: grow over it to the paper.
-                using var image = WorkingImage.Create(scan, options, otherBoxes, neutralizeBezels: false, onPage: null);
+                using var image = WorkingImage.Create(inputs, options, otherBoxes, neutralizeBezels: false, onPage: null);
                 if (GrowOverBorder(image, Scale(picture, image.Scale), paperAround) is { } bordered) found = Scale(bordered, 1.0 / image.Scale);
             }
         }
@@ -106,7 +109,7 @@ public static class PhotoAtPointLocator
     /// <param name="onPage">When searching against an album page's paper: the page (scan pixels). Everything outside it
     /// is painted as paper, so a photo reaching the page's edge doesn't merge with the scanner bed beyond.</param>
     /// <param name="page">When <paramref name="paper"/> is set, the page it was found on (scan pixels).</param>
-    private static RotatedRect? Find(Mat scan, DrawingPointF point, DetectionOptions options, IReadOnlyList<RotatedBox> otherBoxes, bool neutralizeBezels, RotatedRect? onPage, out Scalar? paper, out Scalar? surroundings, out RotatedRect? page)
+    private static RotatedRect? Find(ScanInputs scan, DrawingPointF point, DetectionOptions options, IReadOnlyList<RotatedBox> otherBoxes, bool neutralizeBezels, RotatedRect? onPage, out Scalar? paper, out Scalar? surroundings, out RotatedRect? page)
     {
         paper = null;
         surroundings = null;
@@ -529,6 +532,30 @@ public static class PhotoAtPointLocator
     /// The scan as detection sees it: padded with the background colour (so photos running off the scan still
     /// have a closed outline), bezels and the other photos painted over, at working size.
     /// </summary>
+    /// <summary>
+    /// What every search of one click starts from: the scan as BGR, and the background colour sampled around the
+    /// scan's other photos (made on first use; a search with a background colour given doesn't need it).
+    /// </summary>
+    private sealed class ScanInputs(Mat scan, IReadOnlyList<RotatedBox> otherBoxes) : IDisposable
+    {
+        private Scalar? _backgroundHsv;
+
+        /// <summary>The scan as 3-channel BGR. Searches read it and never change it.</summary>
+        public Mat Bgr { get; } = ImageIo.NormalizeToBgr(scan);
+
+        public Scalar BackgroundHsv => _backgroundHsv ??= SampleBackground();
+
+        private Scalar SampleBackground()
+        {
+            using Mat fullHsv = new();
+            Cv2.CvtColor(Bgr, fullHsv, ColorConversionCodes.BGR2HSV);
+            // The scan's other photos are known: keep them out of the background sample.
+            return BackgroundAnalyzer.SampleBackgroundColor(fullHsv, [.. otherBoxes.Select(b => CvInterop.ToCv(b).Points())]);
+        }
+
+        public void Dispose() => Bgr.Dispose();
+    }
+
     private sealed class WorkingImage : IDisposable
     {
         public required Mat Bgr { get; init; }
@@ -542,21 +569,14 @@ public static class PhotoAtPointLocator
         /// <summary>The scan's size at working size.</summary>
         public required Size ScanSize { get; init; }
 
-        public static WorkingImage Create(Mat scan, DetectionOptions options, IReadOnlyList<RotatedBox> otherBoxes, bool neutralizeBezels, RotatedRect? onPage)
+        public static WorkingImage Create(ScanInputs scan, DetectionOptions options, IReadOnlyList<RotatedBox> otherBoxes, bool neutralizeBezels, RotatedRect? onPage)
         {
-            using Mat original = ImageIo.NormalizeToBgr(scan);
-            Scalar backgroundHsv;
-            if (options.CustomBackgroundColorHsv is { } picked)
-            {
-                backgroundHsv = CvInterop.ToCv(picked);
-            }
-            else
-            {
-                using Mat fullHsv = new();
-                Cv2.CvtColor(original, fullHsv, ColorConversionCodes.BGR2HSV);
-                // The scan's other photos are known: keep them out of the background sample.
-                backgroundHsv = BackgroundAnalyzer.SampleBackgroundColor(fullHsv, [.. otherBoxes.Select(b => CvInterop.ToCv(b).Points())]);
-            }
+            // Only a search on an album page paints on the scan itself: it gets its own copy.
+            using Mat? ownCopy = onPage != null ? scan.Bgr.Clone() : null;
+            Mat original = ownCopy ?? scan.Bgr;
+            Scalar backgroundHsv = options.CustomBackgroundColorHsv is { } picked
+                ? CvInterop.ToCv(picked)
+                : scan.BackgroundHsv;
             Scalar backgroundBgr = BackgroundAnalyzer.HsvToBgr(backgroundHsv);
 
             if (onPage is { } page)
