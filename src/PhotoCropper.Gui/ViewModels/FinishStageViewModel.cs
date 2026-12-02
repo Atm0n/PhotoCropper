@@ -242,6 +242,7 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
             VisiblePhotos.Clear();
             foreach (var row in shown) VisiblePhotos.Add(row);
         }
+        OnPropertyChanged(nameof(PhotoCounterText));
     }
 
     private static readonly PhotoStyle[] FilterStyles = [PhotoStyle.BlackAndWhite, PhotoStyle.Sepia, PhotoStyle.FadedColor, PhotoStyle.Color];
@@ -472,6 +473,7 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
         IsTrimMode = false;
         TrimPreview = null;
         OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(PhotoCounterText));
         CopySettingsToAllCommand.NotifyCanExecuteChanged();
         _ = UpdatePreviewAsync();
     }
@@ -496,11 +498,39 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
     private void StepPhoto(int step)
     {
         if (SelectedPhoto == null) return;
-        // Steps through the photos shown, so a filtered grid's filmstrip and arrows stay within that type.
-        var list = VisiblePhotos.Contains(SelectedPhoto) ? VisiblePhotos : Photos;
+        var list = StepList(SelectedPhoto);
         if (list.Count == 0) return;
         int index = list.IndexOf(SelectedPhoto);
         SelectedPhoto = list[((index + step) % list.Count + list.Count) % list.Count];
+    }
+
+    /// <summary>
+    /// The photos the arrows step through: those shown, so a filtered grid's filmstrip and arrows stay within that
+    /// type (or every photo, if the open one isn't shown).
+    /// </summary>
+    private ObservableCollection<FinishPhotoViewModel> StepList(FinishPhotoViewModel row) =>
+        VisiblePhotos.Contains(row) ? VisiblePhotos : Photos;
+
+    /// <summary>"PHOTO 3 OF 42" for the open photo, counted in the photos the arrows step through.</summary>
+    public string PhotoCounterText
+    {
+        get
+        {
+            if (SelectedPhoto is not { } row) return string.Empty;
+            var list = StepList(row);
+            int index = list.IndexOf(row);
+            return index < 0
+                ? string.Empty
+                : LocalizationService.Format(ResourceKeys.PhotoCounter, "PHOTO {0} OF {1}", index + 1, list.Count);
+        }
+    }
+
+    /// <summary>Refreshes the texts built in code (after a language change).</summary>
+    public void RefreshTexts()
+    {
+        OnPropertyChanged(nameof(PhotoCounterText));
+        OnPropertyChanged(nameof(MarkedText));
+        UpdateSummary();
     }
 
     // ---- Repair brush (painting happens in the view; finished strokes arrive here) ----

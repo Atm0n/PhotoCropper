@@ -47,6 +47,7 @@ internal sealed partial class MainWindow
                         LocalizationService.SetLanguage(code);
                         UpdateWorkspaceUi(_openProject);
                         _cropsVm.RefreshPhotoTexts();
+                        _finishStageVm?.RefreshTexts();
                         PopulateThemeMenu();
                         PopulateDetectionColorMenu();
                         FocusManager?.Focus(null);
