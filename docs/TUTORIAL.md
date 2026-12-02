@@ -1,6 +1,6 @@
 # Tutorial: from album pages to finished photos
 
-This walks through one small project from start to finish: three scanned album pages with eleven old prints on
+This walks through one small project from start to finish: three scanned album pages with twelve old prints on
 them, some faded, some damaged, one stuck in sideways. Each step shows what you see and what to do.
 
 ![An album page as scanned, and the four restored photos taken from it](images/hero-before-after.webp)
@@ -24,13 +24,15 @@ Everything is saved as you go. There is no Save button.
 
 Every launch begins at the start screen.
 
-![The start screen: New project, Open project, Restore photos only, and the recent projects](images/01-start-screen.webp)
+![The start screen: New project, Open project, Restore photos only, Create offline gallery, and the recent projects](images/01-start-screen.webp)
 
 - **New project**: give it a name (for example the album's) and a location. The folder is created for you.
 - **Open project**: continue a project folder from somewhere else.
 - **Restore photos only**: for photos that are already cropped (from a phone, another program, an earlier
   scan). It skips straight to step 3.
+- **Create offline gallery**: turn any folder of photos into a page to share (see [step 6](#6-share-an-offline-gallery)).
 - **Recent projects** shows each one with a thumbnail and how far it got. Click one to continue it.
+- **Send to archive…** copies the finished photos of many projects at once (see [step 5](#5-send-to-the-archive)).
 
 The project's name on the top bar brings you back here to switch projects.
 
@@ -163,9 +165,62 @@ Click **Export to Final**. The photos are written to the project's `Final/` fold
 
 ![Every photo marked Exported](images/14-finish-exported.webp)
 
+Each photo is named after the project, its type, the scan it came from and its place on that scan:
+
+```text
+Family album_1 BW_0002_001.jpg
+Family album_1 BW_0002_002.jpg
+Family album_2 Sepia_0001_003.jpg
+Family album_3 Colour_0001_001.jpg
+```
+
+So in a folder, a photo viewer or the [offline gallery](#6-share-an-offline-gallery), the photos come grouped:
+black & white first, then sepia, then colour (faded colour counts as colour), whatever order you scanned them in.
+Photos from different projects never get the same name, so you can put them together in one folder.
+
+### Fix a photo's type
+
+The type is worked out from each photo, and now and then it's wrong: in this album the couple (`scan_0001_p04`) is
+a colour slide that comes out as **Sepia**. Right-click the photo and choose its type under **Photo type**; with several photos marked, it
+changes all of them. **Automatic** works it out again.
+
+![Right-clicking a photo: the Photo type menu with Black & white, Sepia, Faded colour, Colour and Automatic](images/15-finish-photo-type.webp)
+
+The photo's name changes on the next export; until then, the count next to the buttons shows how many are
+waiting to be renamed ("1 to rename").
+
 If you change a photo later (a crop, a setting, a repair), its card shows **Changed since export**, and the next
 export only writes the photos that changed. Format, quality, file names and the year written into the photos'
-metadata are in **Settings → Export settings…**.
+metadata are in **Settings → Export settings…**. If you change how files are named there, the next export renames
+the photos already in `Final/`.
+
+## 5. Send to the archive
+
+When an album is done, its photos usually go into a family archive: one folder that holds the photos of every
+album. **Send to archive…** (in Finish, or on the start screen for many projects at once) copies the project's
+`Final/` folder into the archive, in a folder named after the project.
+
+![Send to archive: the archive folder, the project with its 12 finished photos, and the result: 12 copied](images/16-send-to-archive.webp)
+
+- **Choose…** the archive folder once; it is remembered.
+- The project list starts with your recent projects. **Add projects from a folder…** adds every project in a
+  folder, which is the quick way to archive many old albums. **Not archived yet** ticks only the ones that are new.
+- The name the folder gets in the archive can be changed in each row.
+- Sending again copies only what's new or changed. If the folder is already there, you're asked whether to update it
+  or make a new one.
+
+The project itself is not changed: it is copied, never moved.
+
+## 6. Share an offline gallery
+
+**Create offline gallery** on the start screen turns a folder of photos (an archived album, or the whole archive)
+into a `gallery.html` page next to them. It opens in any browser, needs no internet and no program, so you can
+put the folder on a USB stick or a shared drive and send it to the family. Every folder with photos in it becomes
+an album.
+
+![The offline gallery: the album's twelve photos, black & white first, then sepia, then colour](images/17-offline-gallery.webp)
+
+Choose its title and its look (**Classic** or **Photo album**). If you add or remove photos later, create it again.
 
 ---
 
