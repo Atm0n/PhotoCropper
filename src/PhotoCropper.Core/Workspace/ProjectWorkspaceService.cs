@@ -30,6 +30,13 @@ public static partial class ProjectWorkspaceService
         Directory.CreateDirectory(GetFinalDirectory(workDirectory));
     }
 
+    /// <summary>The project's name: its folder's name ("Album 1987").</summary>
+    public static string GetProjectName(string workDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
+        return Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(workDirectory)));
+    }
+
     public static string GetFinalDirectory(string workDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);

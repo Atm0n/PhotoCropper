@@ -15,7 +15,7 @@ public sealed record FinalRenderOptions
 {
     public string Format { get; init; } = AppConstants.DefaultImageFormat;
     public int JpegQuality { get; init; } = 100;
-    public string FileNamePattern { get; init; } = FileNameTemplateHelper.DefaultPattern;
+    public string FileNamePattern { get; init; } = FileNameTemplateHelper.ProjectPattern;
 
     /// <summary>Metadata for photos that have none of their own.</summary>
     public PhotoExportMetadata? DefaultMetadata { get; init; }
@@ -347,15 +347,8 @@ public static class PhotoPipelineService
     /// <summary>Names and writes a rendered final file, replacing the photo's previous one, and records it.</summary>
     private static void WriteFinal(string workDirectory, WorkspaceSessionState session, ProjectPhoto photo, FinalRenderOptions options, RenderedFinal rendered)
     {
-        var metadata = rendered.Metadata;
         string extension = string.Equals(options.Format, AppConstants.FormatPng, StringComparison.OrdinalIgnoreCase) ? ".png" : ".jpg";
-        string fileName = FileNameTemplateHelper.FormatFileName(
-            options.FileNamePattern,
-            GetOriginalName(photo),
-            photo.Number,
-            CountSiblings(session, photo),
-            metadata,
-            extension);
+        string fileName = FinalFileName(workDirectory, session, photo, options.FileNamePattern, rendered.Metadata, extension);
 
         string finalDir = string.IsNullOrWhiteSpace(options.OutputDirectory)
             ? ProjectWorkspaceService.GetFinalDirectory(workDirectory)
@@ -394,6 +387,106 @@ public static class PhotoPipelineService
         photo.FinalRenderedFrom = rendered.RenderedFrom;
         photo.FinalRenderedWith = rendered.Restoration;
         photo.FinalRenderedRepairs = rendered.RepairsFingerprint;
+    }
+
+    /// <summary>The name a photo's final file gets under <paramref name="pattern"/>.</summary>
+    private static string FinalFileName(
+        string workDirectory, WorkspaceSessionState session, ProjectPhoto photo, string pattern, PhotoExportMetadata? metadata, string extension) =>
+        FileNameTemplateHelper.FormatFileName(
+            pattern,
+            GetOriginalName(photo),
+            photo.Number,
+            CountSiblings(session, photo),
+            metadata,
+            extension,
+            ProjectWorkspaceService.GetProjectName(workDirectory));
+
+    /// <summary>
+    /// The project's final photos whose names no longer follow the naming pattern (it was changed after they were
+    /// exported, or the project was renamed). Only files in the project's Final/ that are still exactly as the
+    /// pipeline wrote them count: the others aren't the pipeline's to rename.
+    /// </summary>
+    public static IReadOnlyList<ProjectPhoto> GetMisnamedFinals(string workDirectory, WorkspaceSessionState session, FinalRenderOptions options)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(options);
+
+        string finalDir = ProjectWorkspaceService.GetFinalDirectory(workDirectory);
+        List<ProjectPhoto> photos;
+        lock (session) photos = [.. session.Photos];
+        return [.. photos.Where(photo => IsMisnamed(workDirectory, session, photo, options, finalDir))];
+    }
+
+    private static bool IsMisnamed(string workDirectory, WorkspaceSessionState session, ProjectPhoto photo, FinalRenderOptions options, string finalDir)
+    {
+        if (photo.Final is not { } final || !final.IsUnchangedOnDisk(workDirectory)) return false;
+        string path = final.GetFullPath(workDirectory);
+        if (!IsProjectFinalDirectory(workDirectory, Path.GetDirectoryName(path) ?? string.Empty) ||
+            !IsProjectFinalDirectory(workDirectory, finalDir))
+        {
+            return false;
+        }
+
+        string expected = FinalFileName(workDirectory, session, photo, options.FileNamePattern, photo.Metadata ?? options.DefaultMetadata, Path.GetExtension(path));
+        // "name (2).jpg" is still the right name: a copy number only means another file had it first.
+        return !IsNameOrNumberedCopy(Path.GetFileName(path), Path.GetFileNameWithoutExtension(expected), Path.GetExtension(expected));
+    }
+
+    /// <summary>
+    /// Renames the project's final photos to follow the naming pattern (see <see cref="GetMisnamedFinals"/>), without
+    /// rendering them again. Files are first moved aside, so photos can swap names without getting copy numbers.
+    /// </summary>
+    /// <returns>The number of photos renamed.</returns>
+    public static int RenameFinals(string workDirectory, WorkspaceSessionState session, FinalRenderOptions options)
+    {
+        var misnamed = GetMisnamedFinals(workDirectory, session, options);
+        if (misnamed.Count == 0) return 0;
+
+        string finalDir = ProjectWorkspaceService.GetFinalDirectory(workDirectory);
+        var moved = new List<(ProjectPhoto Photo, string Temp, string Name)>();
+        lock (FinalNamesLock)
+        {
+            foreach (var photo in misnamed)
+            {
+                string path = photo.Final!.GetFullPath(workDirectory);
+                string name = FinalFileName(workDirectory, session, photo, options.FileNamePattern, photo.Metadata ?? options.DefaultMetadata, Path.GetExtension(path));
+                string temp = Path.Combine(finalDir, $".renaming-{Guid.NewGuid():N}{Path.GetExtension(path)}");
+                if (TryMove(path, temp)) moved.Add((photo, temp, name));
+            }
+
+            int renamed = 0;
+            foreach (var (photo, temp, name) in moved)
+            {
+                string target = PhotoExporter.ResolveUniqueExportPath(Path.Combine(finalDir, name));
+                try
+                {
+                    // If the move fails the photo keeps its temporary name, and its record follows it there.
+                    string at = TryMove(temp, target) ? target : temp;
+                    lock (session) photo.Final = ProjectFile.FromDisk(workDirectory, at);
+                    if (at == target) renamed++;
+                }
+                finally
+                {
+                    PhotoExporter.ReleaseExportPath(target);
+                }
+            }
+            return renamed;
+        }
+    }
+
+    private static bool TryMove(string from, string to)
+    {
+        try
+        {
+            File.Move(from, to);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"[PhotoCropper] Could not rename '{from}' to '{to}': {ex.Message}");
+            return false;
+        }
     }
 
     /// <summary>

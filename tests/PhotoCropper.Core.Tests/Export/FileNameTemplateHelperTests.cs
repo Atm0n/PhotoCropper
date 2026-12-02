@@ -19,6 +19,19 @@ public class FileNameTemplateHelperTests
         result.ShouldBe("Scan001_1.jpg");
     }
 
+    [Theory]
+    [InlineData("scan_0001", 3, "Album 1987", "Album 1987_0001_003.jpg")]
+    [InlineData("import_0012", 1, "Album 1987", "Album 1987_0012_001.jpg")]
+    // A name without a number keeps the whole name.
+    [InlineData("holiday", 2, "Trip", "Trip_holiday_002.jpg")]
+    // No project (e.g. not exporting from one): the separator left at the start is trimmed.
+    [InlineData("scan_0001", 1, null, "0001_001.jpg")]
+    public void FormatFileNameProjectPatternNamesAfterProjectScanAndPhoto(string original, int index, string? project, string expected)
+    {
+        FileNameTemplateHelper.FormatFileName(FileNameTemplateHelper.ProjectPattern, original, index, projectName: project)
+            .ShouldBe(expected);
+    }
+
     [Fact]
     public void FormatFileNameZeroPaddedProducesPaddedIndex()
     {

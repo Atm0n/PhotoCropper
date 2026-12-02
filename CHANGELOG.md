@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - If the archive already has that project's folder, you choose each time: update it (copy new and changed photos, deleting nothing), make a new folder ("Name (2)"), or skip the project, optionally for all remaining projects.
   - Projects are only read, never changed.
 
+### Changed
+- **Photo names no longer clash between projects**: finished photos are now named after their project, scan and photo number, e.g. `Album 1987_0001_003.jpg` instead of `scan_0001_1.jpg` in every project, so photos from several projects can go in one folder. The new `{project}` (the project folder's name) and `{scan}` (the scan's number) tokens are in Export settings, and the new pattern is the first preset.
+  - If your settings still have the old default `{original}_{index}`, they switch to the new pattern once. A pattern you chose yourself is kept.
+  - Already exported photos are renamed to the current pattern on the next **Export** in Finish (Finish shows how many are "to rename"); they are not rendered again. Photos you edited in Final are left alone.
+  - CLI: `--project` uses the new pattern unless `--pattern` is given, and renames earlier exports the same way.
+
 ## [3.4.0] - 2026-12-02
 
 ### Added

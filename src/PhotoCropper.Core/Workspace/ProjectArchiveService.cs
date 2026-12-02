@@ -44,11 +44,7 @@ public static class ProjectArchiveService
     private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
 
     /// <summary>The archive folder name a project gets by default: the project folder's own name.</summary>
-    public static string DefaultFolderName(string projectDirectory)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(projectDirectory);
-        return Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(projectDirectory)));
-    }
+    public static string DefaultFolderName(string projectDirectory) => ProjectWorkspaceService.GetProjectName(projectDirectory);
 
     /// <summary>True when <paramref name="name"/> can be used as a single folder name.</summary>
     public static bool IsValidFolderName(string? name) =>

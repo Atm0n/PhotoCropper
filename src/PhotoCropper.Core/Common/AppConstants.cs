@@ -18,7 +18,11 @@ public static class AppConstants
 
     public const string DefaultImageFormat = FormatJpeg;
     public const string PngImageFormat = FormatPng;
-    public const string DefaultNamingPattern = "{original}_{index}";
+    /// <summary>How project photos are named: unique across projects ("Album 1987_0001_003.jpg").</summary>
+    public const string DefaultNamingPattern = Export.FileNameTemplateHelper.ProjectPattern;
+
+    /// <summary>The default before 3.5: "scan_0001_1.jpg" in every project, so projects' photos clashed when put together.</summary>
+    public const string LegacyNamingPattern = "{original}_{index}";
     // A calm colour for the thin box lines; red was loud. Existing settings keep the colour they chose.
     public const string DefaultBoundingBoxColor = ColorSoftWhite;
     public const string DefaultLanguage = "en-US";

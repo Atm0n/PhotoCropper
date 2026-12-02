@@ -35,7 +35,7 @@ public sealed class SettingsManagerTests : IDisposable
         manager.Settings.AutoAdjustOnLowCoverage.ShouldBeTrue();
         manager.Settings.Theme.ShouldBe("Dark");
         manager.Settings.DetectionBoxColor.ShouldBe("SoftWhite");
-        manager.Settings.FileNamePattern.ShouldBe("{original}_{index}");
+        manager.Settings.FileNamePattern.ShouldBe("{project}_{scan}_{index:03}");
         manager.Settings.JpegQuality.ShouldBe(100);
         manager.Settings.DefaultYear.ShouldBeNull();
         manager.Settings.DefaultDescription.ShouldBeNull();
@@ -46,6 +46,24 @@ public sealed class SettingsManagerTests : IDisposable
         manager.Settings.CheckForUpdatesAutomatically.ShouldBeTrue();
         manager.Settings.LastUpdateCheckUtc.ShouldBeNull();
         manager.Settings.ScannerPageSize.ShouldBe("Auto");
+    }
+
+    [Theory]
+    // Settings from before 3.5 (no flag) with the old default: moved to project names.
+    [InlineData("{ \"FileNamePattern\": \"{original}_{index}\" }", "{project}_{scan}_{index:03}")]
+    // A pattern the user chose is kept.
+    [InlineData("{ \"FileNamePattern\": \"{year}_{index}\" }", "{year}_{index}")]
+    // Already upgraded: the old pattern was chosen again on purpose, so it stays.
+    [InlineData("{ \"FileNamePattern\": \"{original}_{index}\", \"FileNamePatternUpgraded\": true }", "{original}_{index}")]
+    public void LoadShouldMoveOnlyTheInheritedOldNamePatternToProjectNames(string json, string expected)
+    {
+        File.WriteAllText(_settingsPath, json);
+        var manager = new SettingsManager(_settingsPath);
+
+        manager.Load();
+
+        manager.Settings.FileNamePattern.ShouldBe(expected);
+        manager.Settings.FileNamePatternUpgraded.ShouldBeTrue();
     }
 
     [Fact]

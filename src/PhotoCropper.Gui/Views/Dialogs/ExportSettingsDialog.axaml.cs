@@ -18,15 +18,19 @@ internal enum ExportSettingsResult
 internal sealed partial class ExportSettingsDialog : Window
 {
     private readonly string _sampleOriginal;
+    private readonly string _sampleProject;
     private bool _isInitializing;
 
     public ExportSettingsDialog() : this("Scan001")
     {
     }
 
-    public ExportSettingsDialog(string sampleOriginal)
+    /// <param name="sampleOriginal">A scan name for the naming preview.</param>
+    /// <param name="sampleProject">The open project's name for the preview's {project}; "Album" when none is open.</param>
+    public ExportSettingsDialog(string sampleOriginal, string? sampleProject = null)
     {
         _sampleOriginal = string.IsNullOrWhiteSpace(sampleOriginal) ? "Scan001" : sampleOriginal;
+        _sampleProject = string.IsNullOrWhiteSpace(sampleProject) ? "Album" : sampleProject;
 
         InitializeComponent();
 
@@ -225,8 +229,8 @@ internal sealed partial class ExportSettingsDialog : Window
     private void UpdateNamingPreview()
     {
         if (txtNamingPreview == null) return;
-        string pattern = txtFileNamePattern?.Text ?? FileNameTemplateHelper.DefaultPattern;
-        if (string.IsNullOrWhiteSpace(pattern)) pattern = FileNameTemplateHelper.DefaultPattern;
+        string pattern = txtFileNamePattern?.Text ?? FileNameTemplateHelper.ProjectPattern;
+        if (string.IsNullOrWhiteSpace(pattern)) pattern = FileNameTemplateHelper.ProjectPattern;
 
         string ext = cbFormat?.SelectedIndex == 1 ? ".png" : ".jpg";
 
@@ -240,7 +244,7 @@ internal sealed partial class ExportSettingsDialog : Window
             meta.Description = txtMetadataDesc.Text;
         }
 
-        string previewFile = FileNameTemplateHelper.FormatPreview(pattern, _sampleOriginal, 1, 4, meta, ext);
+        string previewFile = FileNameTemplateHelper.FormatPreview(pattern, _sampleOriginal, 1, 4, meta, ext, _sampleProject);
         txtNamingPreview.Text = LocalizationService.Format(ResourceKeys.LblNamingPreview, "Preview: {0}", previewFile);
     }
 

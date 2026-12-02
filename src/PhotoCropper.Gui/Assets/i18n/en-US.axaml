@@ -109,6 +109,11 @@
 	<sys:String x:Key="BtnExportFinal">Export to Final</sys:String>
 	<sys:String x:Key="BtnImportPhotos">Import photos…</sys:String>
 	<sys:String x:Key="BtnOpenFinalFolder">Open Final folder</sys:String>
+	<sys:String x:Key="TipTokenProject">The project&apos;s name (its folder name), so photos from different projects never share a name</sys:String>
+	<sys:String x:Key="MsgRenamingFinals">Renaming {0} photos...</sys:String>
+	<sys:String x:Key="MsgFinalsRenamed">Renamed {0} photos to the naming pattern.</sys:String>
+	<sys:String x:Key="TipTokenScan">The scan&apos;s number, e.g. 0003 for scan_0003</sys:String>
+	<sys:String x:Key="StageFinishToRename">{0} to rename</sys:String>
 	<sys:String x:Key="BtnSendToArchive">Send to archive…</sys:String>
 	<sys:String x:Key="TipSendToArchive">Copy this project's finished photos into your archive folder, in a folder named after the project. Photos not exported yet are exported first.</sys:String>
 	<sys:String x:Key="BtnSendProjectsToArchive">🗄️ Send to archive…</sys:String>

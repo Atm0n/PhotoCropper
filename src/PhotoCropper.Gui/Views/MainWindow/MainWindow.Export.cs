@@ -63,7 +63,8 @@ internal sealed partial class MainWindow
             photoIndex + 1,
             engine.DetectedPhotos.Count,
             scanMetadata,
-            defaultExt);
+            defaultExt,
+            WorkDirectory is { } project ? ProjectWorkspaceService.GetProjectName(project) : null);
 
         var fileResult = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -107,7 +108,9 @@ internal sealed partial class MainWindow
             ? Path.GetFileNameWithoutExtension(ScanSessions[CurrentIndex].FilePath)
             : "Scan001";
 
-        var dialog = new Dialogs.ExportSettingsDialog(sampleOriginal: sampleName);
+        var dialog = new Dialogs.ExportSettingsDialog(sampleName, WorkDirectory is { } project ? ProjectWorkspaceService.GetProjectName(project) : null);
         await dialog.ShowDialog<Dialogs.ExportSettingsResult>(this);
+        // A new naming pattern may leave exported photos to rename.
+        _finishStageVm?.RefreshNames();
     }
 }
