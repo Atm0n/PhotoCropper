@@ -443,6 +443,26 @@ public sealed class StageViewModelTests : IDisposable
     }
 
     [Fact]
+    public void FinishStagePhotoCounterShouldShowThePositionOfTheOpenPhoto()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        AddCroppedPhoto("scan_0002.png");
+        AddCroppedPhoto("scan_0003.png");
+        using var vm = Finish();
+        vm.Refresh();
+        vm.PhotoCounterText.ShouldBeEmpty("no photo is open");
+
+        vm.SelectedPhoto = vm.Photos[0];
+        vm.PhotoCounterText.ShouldBe("PHOTO 1 OF 3");
+
+        vm.NextPhotoCommand.Execute(null);
+        vm.PhotoCounterText.ShouldBe("PHOTO 2 OF 3");
+
+        vm.ClosePreviewCommand.Execute(null);
+        vm.PhotoCounterText.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void FinishStageNextPhotoWithTheEditorClosedShouldDoNothing()
     {
         AddCroppedPhoto("scan_0001.png");
