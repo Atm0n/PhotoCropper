@@ -87,6 +87,18 @@ public sealed class CommandLineParserTests
     }
 
     [Fact]
+    public void CommandLineParserGalleryShouldTakeItsFolderAndTitle()
+    {
+        string[] args = ["--gallery", "D:\\Fotos\\Família", "--title", "Fotos de família"];
+
+        var options = CommandLineParser.Parse(args);
+
+        options.GalleryDirectory.ShouldBe("D:\\Fotos\\Família");
+        options.GalleryTitle.ShouldBe("Fotos de família");
+        options.Inputs.ShouldBeEmpty("the folder and title are values, not scans");
+    }
+
+    [Fact]
     public void CommandLineParserAlternativeFlagNamesShouldBeHandled()
     {
         string[] args = [

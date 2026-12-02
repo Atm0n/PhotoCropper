@@ -37,6 +37,12 @@ internal static class Program
 
         CliOptions options = CommandLineParser.Parse(args);
 
+        // A gallery is its own job: no scans, no detection.
+        if (options.GalleryDirectory != null)
+        {
+            return GalleryProcessor.Execute(options);
+        }
+
         if (options.Interactive || (args.Length == 0 && !Console.IsInputRedirected))
         {
             var wizardOptions = InteractiveWizard.Run(Spectre.Console.AnsiConsole.Console, options);

@@ -184,6 +184,14 @@ internal static class CommandLineParser
             {
                 options.ProjectDirectory = args[++i];
             }
+            else if (arg == "--gallery" && i + 1 < args.Length)
+            {
+                options.GalleryDirectory = args[++i];
+            }
+            else if (arg == "--title" && i + 1 < args.Length)
+            {
+                options.GalleryTitle = args[++i];
+            }
             else if (arg == "--stage" && i + 1 < args.Length)
             {
                 string stage = args[++i];
@@ -241,7 +249,7 @@ internal static class CommandLineParser
         "-o", "--output", "-f", "--format", "-q", "--quality", "-s", "--sensitivity", "-t", "--tolerance", "--min-size",
         "--max-size", "--canny-low", "-j", "--threads", "--min-photos", "--expected-photos", "--max-photos",
         "--max-expected-photos", "--min-coverage", "--copy-undetected", "--isolate-undetected", "-p", "--pattern",
-        "--naming-pattern", "--project", "--stage", "--year", "--date", "--desc", "--description", "--comment",
+        "--naming-pattern", "--project", "--gallery", "--title", "--stage", "--year", "--date", "--desc", "--description", "--comment",
         "--photographer", "--artist", "--author", "-i", "--input"
     ];
 
