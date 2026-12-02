@@ -1,6 +1,6 @@
 using Avalonia.Controls;
-using Avalonia.Media;
 using Avalonia.Input;
+using Avalonia.Media;
 using PhotoCropper.Gui.ViewModels;
 
 namespace PhotoCropper.Gui.Views.Stages;

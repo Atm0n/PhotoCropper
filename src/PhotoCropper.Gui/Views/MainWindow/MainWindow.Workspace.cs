@@ -98,7 +98,7 @@ internal sealed partial class MainWindow
 
     private void ClearActiveScansFromGui()
     {
-        undoHistory.Clear();
+        _undoHistory.Clear();
         _sessionManager.Clear();
         ShowScan(null);
         _cropsVm.ClearPhotos();

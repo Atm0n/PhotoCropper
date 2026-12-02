@@ -1,5 +1,5 @@
-using System.Runtime.InteropServices;
 using OpenCvSharp;
+using System.Runtime.InteropServices;
 
 namespace PhotoCropper.Core.Common;
 

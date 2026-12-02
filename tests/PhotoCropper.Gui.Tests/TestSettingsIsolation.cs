@@ -1,5 +1,5 @@
-using System.Runtime.CompilerServices;
 using PhotoCropper.Gui.Services;
+using System.Runtime.CompilerServices;
 
 namespace PhotoCropper.Gui.Tests;
 

@@ -38,7 +38,7 @@ internal sealed partial class MainWindow
     private void RunAutosave()
     {
         // While other work runs (detection, saving crops, navigation) the engines may be in use: try again later.
-        if (isLoading || _isNavigating || _autosavePending.Any(s => s.IsProcessing)) return;
+        if (_isLoading || _isNavigating || _autosavePending.Any(s => s.IsProcessing)) return;
         _autosaveTimer?.Stop();
         FlushAutosave();
     }

@@ -4,7 +4,7 @@ namespace PhotoCropper.Gui.Tests;
 
 internal static class TestAppBuilder
 {
-    private static readonly Lock _syncLock = new();
+    private static readonly Lock SyncLock = new();
     private static bool _isInitialized;
 
     public static void EnsureInitialized()
@@ -14,7 +14,7 @@ internal static class TestAppBuilder
             return;
         }
 
-        lock (_syncLock)
+        lock (SyncLock)
         {
             if (_isInitialized)
             {

@@ -39,7 +39,7 @@ internal sealed partial class MainWindow
 
     private async Task ExportSinglePhotoAsync(int photoIndex, CancellationToken cancellationToken = default)
     {
-        if (isLoading || _isNavigating || ScanSessions.Count == 0 || photoIndex < 0) return;
+        if (_isLoading || _isNavigating || ScanSessions.Count == 0 || photoIndex < 0) return;
 
         var topLevel = TopLevel.GetTopLevel(this);
         if (topLevel?.StorageProvider == null) return;
@@ -103,7 +103,7 @@ internal sealed partial class MainWindow
 
     private async void BtnSaveSettings_Click(object? sender, RoutedEventArgs e)
     {
-        if (isLoading) return;
+        if (_isLoading) return;
 
         string sampleName = ScanSessions.Count > 0 && CurrentIndex >= 0 && CurrentIndex < ScanSessions.Count
             ? Path.GetFileNameWithoutExtension(ScanSessions[CurrentIndex].FilePath)

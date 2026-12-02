@@ -1,5 +1,5 @@
-using System.Globalization;
 using PhotoCropper.TestHelpers;
+using System.Globalization;
 
 // Writes synthetic scans (see SampleScanFactory) to a folder, with expected.txt listing how many photos each holds.
 //   PhotoCropper.SampleScans <output folder> [--count N] [--seed S]

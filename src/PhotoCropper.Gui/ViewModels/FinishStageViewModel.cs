@@ -1,5 +1,4 @@
 using Avalonia.Media.Imaging;
-using Mat = OpenCvSharp.Mat;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhotoCropper.Core.Extraction;
@@ -7,6 +6,7 @@ using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
+using Mat = OpenCvSharp.Mat;
 
 namespace PhotoCropper.Gui.ViewModels;
 

@@ -19,7 +19,7 @@ public class PhotoCropperEngine : IDisposable
         Cv2.SetLogLevel(LogLevel.ERROR);
     }
 
-    private bool disposedValue;
+    private bool _disposed;
 
     public string OriginalFilePath { get; }
 
@@ -124,7 +124,7 @@ public class PhotoCropperEngine : IDisposable
 
     protected virtual void Dispose(bool disposing)
     {
-        if (!disposedValue)
+        if (!_disposed)
         {
             if (disposing)
             {
@@ -134,7 +134,7 @@ public class PhotoCropperEngine : IDisposable
                 foreach (var raw in RawDetectedPhotos) raw.Dispose();
                 RawDetectedPhotos.Clear();
             }
-            disposedValue = true;
+            _disposed = true;
         }
     }
 

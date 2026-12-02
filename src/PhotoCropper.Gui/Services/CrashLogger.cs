@@ -1,7 +1,7 @@
+using PhotoCropper.Core.Common;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui.Services;
 

@@ -1,5 +1,5 @@
-using System.Text.Json;
 using PhotoCropper.OfflineAlbumCreator.Models;
+using System.Text.Json;
 
 namespace PhotoCropper.OfflineAlbumCreator.Tests;
 
