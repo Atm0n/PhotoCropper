@@ -3,43 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>Gallery</title>
 <style>
-:root{--bg:#111;--fg:#eee;--muted:#9a9a9a;--card:#1d1d1d;--accent:#6cb4ff;
+/* Colours: dark by default, light when the computer prefers it, and either one when chosen in the theme menu. */
+:root{color-scheme:dark;--bg:#111;--fg:#eee;--muted:#9a9a9a;--card:#1d1d1d;--tile:#262626;--hover:#2a2a2a;--line:#2c2c2c;
+    --head:rgba(17,17,17,.92);--side:#161616;--accent:#6cb4ff;--current:rgba(108,180,255,.16);--shadow:none;
     --pt:env(safe-area-inset-top);--pr:env(safe-area-inset-right);--pb:env(safe-area-inset-bottom);--pl:env(safe-area-inset-left)}
+@media (prefers-color-scheme:light){
+    :root:not([data-theme=dark]){color-scheme:light;--bg:#f4f4f2;--fg:#1c1c1c;--muted:#666;--card:#fff;--tile:#e2e2e0;--hover:#e9e9e7;
+        --line:#dcdcd8;--head:rgba(244,244,242,.92);--side:#fafaf8;--accent:#1f6fd1;--current:rgba(31,111,209,.12);
+        --shadow:0 1px 3px rgba(0,0,0,.08)}
+}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f2;--fg:#1c1c1c;--muted:#666;--card:#fff;--tile:#e2e2e0;--hover:#e9e9e7;
+    --line:#dcdcd8;--head:rgba(244,244,242,.92);--side:#fafaf8;--accent:#1f6fd1;--current:rgba(31,111,209,.12);
+    --shadow:0 1px 3px rgba(0,0,0,.08)}
+
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body.noscroll{overflow:hidden}
-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;
-    padding:calc(12px + var(--pt)) calc(16px + var(--pr)) 12px calc(16px + var(--pl));
-    background:rgba(17,17,17,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:56px;
+    padding:calc(10px + var(--pt)) calc(16px + var(--pr)) 10px calc(16px + var(--pl));
+    background:var(--head);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 h1{font-size:1.25rem;margin:0;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sub{color:var(--muted);font-size:.9rem;white-space:nowrap;margin-left:auto}
-main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(--pl))}
-.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-.card{display:block;color:inherit;text-decoration:none;background:var(--card);border-radius:10px;overflow:hidden;
-    transition:transform .15s ease}
+.sub{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.spacer{flex:1}
+main{padding:16px calc(16px + var(--pr)) calc(28px + var(--pb)) calc(16px + var(--pl))}
+.empty{color:var(--muted);text-align:center;margin-top:20vh}
+.label{color:var(--muted);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin:4px 2px 10px}
+
+/* Header controls */
+.iconbtn{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:0;border-radius:8px;
+    background:none;cursor:pointer;font-size:1.3rem;line-height:1;text-decoration:none}
+.iconbtn:hover{background:var(--hover)}
+.iconbtn svg,.seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{display:flex;align-items:center;gap:6px;border:0;background:none;padding:6px 10px;cursor:pointer;font-size:.85rem}
+.seg button:hover{background:var(--hover)}
+.seg button[aria-pressed=true]{background:var(--current);color:var(--accent)}
+.theme{flex:none;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:6px 8px;font-size:.85rem;cursor:pointer}
+
+/* Album cards: their size follows how many albums there are */
+.cards{display:grid;gap:16px;justify-content:center;align-items:start;
+    grid-template-columns:repeat(auto-fit,minmax(var(--min),var(--max)))}
+/* The grid fits as many columns of the largest size as it can, then centres them: few albums get big cards, many get small ones. */
+.size-xl{--min:280px;--max:420px}
+.size-l{--min:230px;--max:320px}
+.size-m{--min:190px;--max:260px}
+.size-s{--min:160px;--max:210px}
+.size-xs{--min:130px;--max:165px}
+.subs .cards{justify-content:start}
+.card{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s ease}
 .card:hover{transform:translateY(-3px)}
-.card:focus-visible,.photos a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#262626}
-.card .t{padding:10px 12px 2px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cover{display:block}
+.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--tile)}
+.card .t{display:block;padding:10px 12px 2px;font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .n{padding:0 12px 12px;color:var(--muted);font-size:.85rem}
+.size-xs .card .t,.size-s .card .t{font-size:.92rem}
+.more{display:flex;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--line);background:none;
+    padding:9px 12px;cursor:pointer;font-size:.85rem;color:var(--muted);text-align:left}
+.more:hover{background:var(--hover);color:var(--fg)}
+.card .kids{border-top:1px solid var(--line);padding:4px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Album tree rows: the list view, inside cards and in the sidebar */
+.list{max-width:900px;margin:0 auto}
+.row{display:flex;align-items:center;gap:8px;padding:3px 6px 3px calc(6px + var(--d,0) * 20px);border-radius:8px}
+.row:hover{background:var(--hover)}
+.row.current{background:var(--current)}
+.row.current .name{color:var(--accent);font-weight:600}
+.row a{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;padding:5px 0}
+.row img{flex:none;width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--tile)}
+.row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n{flex:none;color:var(--muted);font-size:.82rem;white-space:nowrap}
+.list .row{padding-top:5px;padding-bottom:5px}
+.list .row .name{font-weight:500}
+.chev{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:6px;
+    background:none;cursor:pointer;color:var(--muted);font-size:1.15rem;line-height:1;transition:transform .15s ease}
+.chev:hover{background:var(--hover);color:var(--fg)}
+.chev[aria-expanded=true],.more[aria-expanded=true] .tri{transform:rotate(90deg)}
+.chev.none{visibility:hidden}
+.tri{display:inline-block;transition:transform .15s ease}
+
+/* Inside an album: sidebar (a drawer on narrow screens), breadcrumb, sub-albums and photos */
+#albumView{display:flex;align-items:flex-start}
+#sidebar{flex:none;width:280px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);border-right:1px solid var(--line);
+    padding:calc(10px + var(--pt)) 8px calc(16px + var(--pb)) calc(8px + var(--pl));display:flex;flex-direction:column}
+.side-head{display:flex;align-items:center;gap:6px;padding:0 4px 8px 8px;min-height:46px}
+.side-head span{flex:1;font-weight:600}
+#sideTree{flex:1}
+.side-foot{padding:12px 8px 0;border-top:1px solid var(--line);margin-top:12px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}
+.content{flex:1;min-width:0}
+#menuBtn{display:none}
+body.side-collapsed #sidebar{display:none}
+body.side-collapsed #menuBtn{display:flex}
+#backdrop{display:none}
+.crumbs{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:1.15rem;white-space:nowrap;overflow:hidden}
+.crumbs a,.crumbs span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.crumbs a{color:var(--muted);text-decoration:none;flex:0 1 auto}
+.crumbs a:hover{color:var(--fg);text-decoration:underline}
+.crumbs .sep{flex:none;color:var(--muted)}
+.crumbs .here{font-weight:600;flex:0 1 auto}
+.subs{margin-bottom:22px}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.photos a{display:block;aspect-ratio:1;background:#262626;border-radius:4px;overflow:hidden}
+.photos a{display:block;aspect-ratio:1;background:var(--tile);border-radius:4px;overflow:hidden}
 .photos img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
 .photos a:hover img{transform:scale(1.04)}
-.empty{color:var(--muted);text-align:center;margin-top:20vh}
-.back{flex:none;background:none;border:0;color:var(--fg);font-size:1.5rem;line-height:1;cursor:pointer;padding:6px 10px;border-radius:8px}
-.back:hover{background:#2a2a2a}
+
+@media (max-width:899px){
+    #sidebar{position:fixed;top:0;bottom:0;left:0;height:auto;z-index:6;width:min(300px,85vw);transform:translateX(-105%);
+        transition:transform .2s ease;box-shadow:0 0 30px rgba(0,0,0,.35)}
+    body.side-collapsed #sidebar{display:flex}
+    body.drawer-open #sidebar{transform:none}
+    #menuBtn{display:flex}
+    #backdrop{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.45)}
+    body.drawer-open #backdrop{display:block}
+    #sideClose{display:none}
+}
 @media (max-width:520px){
-    .albums{grid-template-columns:repeat(2,1fr);gap:10px}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .cards.size-xl{grid-template-columns:minmax(0,1fr)}
     .photos{grid-template-columns:repeat(3,1fr);gap:3px}
     .photos a{border-radius:0}
     h1{font-size:1.1rem}
+    .crumbs{font-size:1rem}
+    .top .sub{display:none}
+    .seg .txt{display:none}
 }
-#lb{position:fixed;inset:0;z-index:10;background:#000;display:none;-webkit-user-select:none;user-select:none;outline:none}
+
+/* Photo viewer: always dark */
+#lb{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:none;-webkit-user-select:none;user-select:none;outline:none}
 #lb.open{display:block}
 #lbImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
@@ -47,7 +143,6 @@ main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(-
     background:linear-gradient(rgba(0,0,0,.75),transparent);transition:opacity .2s}
 .info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
 .info .muted{color:#bbb;margin-left:8px}
-.spacer{flex:1}
 .btn{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;
     background:rgba(40,40,40,.6);color:#fff;cursor:pointer;text-decoration:none;font-size:1.4rem;line-height:1}
 .btn:hover{background:rgba(70,70,70,.85)}
@@ -61,17 +156,46 @@ main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(-
 </style>
 </head>
 <body>
-<div id="albumsView">
-    <header><h1 id="galleryTitle"></h1><span class="sub" id="galleryCount"></span></header>
-    <main><div class="albums" id="albumList"></div><p class="empty" id="empty" hidden>No photos found.</p></main>
-</div>
-<div id="albumView" hidden>
-    <header>
-        <button class="back" id="backBtn" type="button" aria-label="All albums" title="All albums">&#8592;</button>
-        <h1 id="albumTitle"></h1><span class="sub" id="albumCount"></span>
+<div id="startView">
+    <header class="top">
+        <h1 id="galleryTitle"></h1><span class="sub" id="galleryCount"></span>
+        <span class="spacer"></span>
+        <div class="seg" role="group" aria-label="Show albums as">
+            <button type="button" data-view="cards" title="Cards">
+                <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="txt">Cards</span></button>
+            <button type="button" data-view="list" title="List">
+                <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="txt">List</span></button>
+        </div>
+        <select class="theme" aria-label="Theme" title="Theme"></select>
     </header>
-    <main><div class="photos" id="photoGrid"></div></main>
+    <main><div id="albumList"></div><p class="empty" id="empty" hidden>No photos found.</p></main>
 </div>
+
+<div id="albumView" hidden>
+    <aside id="sidebar" aria-label="Albums">
+        <div class="side-head">
+            <span>Albums</span>
+            <button class="iconbtn" id="sideClose" type="button" aria-label="Hide the album list" title="Hide the album list">&#171;</button>
+        </div>
+        <nav id="sideTree"></nav>
+        <div class="side-foot"><span>Theme</span><select class="theme" aria-label="Theme"></select></div>
+    </aside>
+    <div id="backdrop"></div>
+    <div class="content">
+        <header class="top">
+            <button class="iconbtn" id="menuBtn" type="button" aria-label="Albums" title="Albums">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+            <button class="iconbtn" id="backBtn" type="button" aria-label="Back" title="Back (Esc)">&#8592;</button>
+            <div class="crumbs" id="crumbs"></div>
+            <span class="sub" id="albumCount"></span>
+        </header>
+        <main>
+            <section class="subs" id="subAlbums"><div class="label">Albums</div><div class="cards size-s" id="subCards"></div></section>
+            <section id="photoSection"><div class="label" id="photosLabel">Photos</div><div class="photos" id="photoGrid"></div></section>
+        </main>
+    </div>
+</div>
+
 <div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" tabindex="-1">
     <img id="lbImg" alt="">
     <div class="bar">
@@ -86,75 +210,265 @@ main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(-
     <button class="btn nav prev" id="lbPrev" type="button" aria-label="Previous photo">&#8249;</button>
     <button class="btn nav next" id="lbNext" type="button" aria-label="Next photo">&#8250;</button>
 </div>
+
 <script>
 (() => {
     'use strict';
     const DATA = /*DATA*/null;
-    const albums = DATA.albums;
     const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+    };
     const url = p => p.split('/').map(encodeURIComponent).join('/');
     const fileName = p => p.slice(p.lastIndexOf('/') + 1);
     const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
     const lb = $('lb'), lbImg = $('lbImg');
 
-    let view = 'albums', shownAlbum = -1, albumsScroll = 0;
-    let current = { a: -1, p: -1 };
-    let cameFromList = false, cameFromGrid = false;
+    // Preferences, kept by the browser (they may be unavailable for files opened from disk: then they just aren't kept).
+    const store = {
+        get(key, fallback) { try { return localStorage.getItem('gallery.' + key) || fallback; } catch { return fallback; } },
+        set(key, value) { try { localStorage.setItem('gallery.' + key, value); } catch { /* not kept */ } }
+    };
 
-    // Start screen: one card per album.
-    document.title = DATA.title;
-    $('galleryTitle').textContent = DATA.title;
-    const total = albums.reduce((sum, al) => sum + al.photos.length, 0);
-    $('galleryCount').textContent = count(albums.length, 'album', 'albums') + ' · ' + count(total, 'photo', 'photos');
-    $('empty').hidden = albums.length > 0;
-    const list = $('albumList');
-    albums.forEach((al, i) => {
-        const card = document.createElement('a');
-        card.className = 'card';
-        card.href = '#a=' + i;
-        const img = document.createElement('img');
+    // ---- The album tree, from the albums' folder paths. A folder with albums but no photos of its own is a group. ----
+    const nodes = new Map();
+    function nodeAt(path) {
+        let n = nodes.get(path);
+        if (n) return n;
+        n = { path, name: path.slice(path.lastIndexOf('/') + 1), photos: [], children: [], parent: null };
+        nodes.set(path, n);
+        if (path !== '') {
+            const cut = path.lastIndexOf('/');
+            n.parent = nodeAt(cut < 0 ? '' : path.slice(0, cut));
+            n.parent.children.push(n);
+        }
+        return n;
+    }
+    const root = nodeAt('');
+    for (const al of DATA.albums) {
+        const n = nodeAt(al.path);
+        n.name = al.name;
+        n.photos = al.photos;
+    }
+    // The root's own photos are an album beside the others, named after the gallery.
+    const rootAlbum = root.photos.length
+        ? { path: '', name: DATA.title, photos: root.photos, children: [], parent: null, isRoot: true }
+        : null;
+    const top = (rootAlbum ? [rootAlbum] : []).concat(root.children);
+    (function totals(n) { n.total = n.photos.length + n.children.reduce((s, c) => s + totals(c), 0); return n.total; })(root);
+    if (rootAlbum) rootAlbum.total = rootAlbum.photos.length;
+    const cover = n => n.photos.length ? n.photos[0] : n.children.map(cover).find(Boolean);
+    const albumCount = DATA.albums.length;
+    const describe = n => count(n.total, 'photo', 'photos') + (n.children.length ? ' · ' + count(n.children.length, 'album', 'albums') : '');
+    const href = (n, p) => '#' + new URLSearchParams(p === undefined ? { a: n.path } : { a: n.path, p: String(p) }).toString();
+    const nodeFor = path => path === '' ? rootAlbum : (nodes.get(path) || null);
+
+    const open = new Set();     // expanded tree rows, by path
+    let view = 'start', shown = null, startScroll = 0;
+    let current = { node: null, p: -1 };
+    let cameFromGrid = false;
+
+    // ---- Theme ----
+    const themes = [['system', '◐ System'], ['light', '☀ Light'], ['dark', '☾ Dark']];
+    const themeSelects = [...document.querySelectorAll('select.theme')];
+    for (const sel of themeSelects) {
+        for (const [value, label] of themes) sel.append(new Option(label, value));
+        sel.addEventListener('change', () => setTheme(sel.value));
+    }
+    function setTheme(theme) {
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        else { theme = 'system'; delete document.documentElement.dataset.theme; }
+        for (const sel of themeSelects) sel.value = theme;
+        store.set('theme', theme);
+    }
+    setTheme(store.get('theme', 'system'));
+
+    // ---- Tree rows: the list view, the nested lists in cards, and the sidebar ----
+    function treeRows(list, depth, opts) {
+        const frag = document.createDocumentFragment();
+        for (const n of list) {
+            const row = el('div', 'row');
+            row.style.setProperty('--d', depth);
+            if (n === opts.current) row.classList.add('current');
+            const kids = el('div', 'kids-rows');
+            const hasKids = n.children.length > 0;
+            const chev = el('button', 'chev' + (hasKids ? '' : ' none'), '›');
+            chev.type = 'button';
+            if (hasKids) {
+                chev.setAttribute('aria-label', 'Show the albums in ' + n.name);
+                const fill = () => { if (!kids.childElementCount) kids.append(treeRows(n.children, depth + 1, opts)); };
+                const isOpen = open.has(n.path) && !n.isRoot;
+                chev.setAttribute('aria-expanded', String(isOpen));
+                kids.hidden = !isOpen;
+                if (isOpen) fill();
+                chev.addEventListener('click', () => {
+                    const now = !open.has(n.path);
+                    if (now) open.add(n.path); else open.delete(n.path);
+                    chev.setAttribute('aria-expanded', String(now));
+                    if (now) fill();
+                    kids.hidden = !now;
+                });
+            } else {
+                chev.tabIndex = -1;
+                chev.setAttribute('aria-hidden', 'true');
+                kids.hidden = true;
+            }
+            const link = el('a');
+            link.href = href(n);
+            link.title = n.name;
+            if (opts.thumbs) {
+                const img = el('img');
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.alt = '';
+                const c = cover(n);
+                if (c) img.src = url(c);
+                link.append(img);
+            }
+            link.append(el('span', 'name', n.name), el('span', 'n', opts.thumbs ? describe(n) : String(n.total)));
+            row.append(chev, link);
+            frag.append(row, kids);
+        }
+        return frag;
+    }
+
+    function card(n, expandable) {
+        const c = el('div', 'card');
+        const coverLink = el('a', 'cover');
+        coverLink.href = href(n);
+        coverLink.tabIndex = -1;
+        coverLink.setAttribute('aria-hidden', 'true');
+        const img = el('img');
         img.loading = 'lazy';
         img.decoding = 'async';
         img.alt = '';
-        img.src = url(al.photos[0]);
-        const name = document.createElement('div');
-        name.className = 't';
-        name.textContent = al.name;
-        name.title = al.name;
-        const n = document.createElement('div');
-        n.className = 'n';
-        n.textContent = count(al.photos.length, 'photo', 'photos');
-        card.append(img, name, n);
-        list.append(card);
-    });
-    list.addEventListener('click', e => { if (e.target.closest('a')) cameFromList = true; });
-    $('photoGrid').addEventListener('click', e => { if (e.target.closest('a')) cameFromGrid = true; });
+        const src = cover(n);
+        if (src) img.src = url(src);
+        coverLink.append(img);
+        const name = el('a', 't', n.name);
+        name.href = href(n);
+        name.title = n.name;
+        c.append(coverLink, name, el('div', 'n', describe(n)));
+        if (expandable && n.children.length) {
+            const more = el('button', 'more');
+            more.type = 'button';
+            more.append(el('span', 'tri', '›'), document.createTextNode(count(n.children.length, 'album', 'albums')));
+            const kids = el('div', 'kids');
+            const isOpen = open.has(n.path);
+            more.setAttribute('aria-expanded', String(isOpen));
+            kids.hidden = !isOpen;
+            if (isOpen) kids.append(treeRows(n.children, 0, {}));
+            more.addEventListener('click', () => {
+                const now = !open.has(n.path);
+                if (now) open.add(n.path); else open.delete(n.path);
+                more.setAttribute('aria-expanded', String(now));
+                if (now && !kids.childElementCount) kids.append(treeRows(n.children, 0, {}));
+                kids.hidden = !now;
+            });
+            c.append(more, kids);
+        }
+        return c;
+    }
 
-    function showAlbums() {
+    function sizeClass(n) {
+        return n <= 2 ? 'size-xl' : n <= 4 ? 'size-l' : n <= 9 ? 'size-m' : n <= 24 ? 'size-s' : 'size-xs';
+    }
+
+    // ---- Start screen: every top-level album, as cards or as a list ----
+    let listMode = store.get('view', 'cards') === 'list' ? 'list' : 'cards';
+    document.title = DATA.title;
+    $('galleryTitle').textContent = DATA.title;
+    $('galleryCount').textContent = count(albumCount, 'album', 'albums') + ' · ' + count(root.total, 'photo', 'photos');
+    $('empty').hidden = top.length > 0;
+
+    function renderStart() {
+        const list = $('albumList');
+        list.replaceChildren();
+        for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.view === listMode));
+        if (listMode === 'list') {
+            list.className = 'list';
+            list.append(treeRows(top, 0, { thumbs: true }));
+        } else {
+            list.className = 'cards ' + sizeClass(top.length);
+            for (const n of top) list.append(card(n, true));
+        }
+    }
+    for (const b of document.querySelectorAll('.seg button')) {
+        b.addEventListener('click', () => {
+            listMode = b.dataset.view;
+            store.set('view', listMode);
+            renderStart();
+        });
+    }
+    renderStart();
+
+    function showStart() {
         closeViewer();
-        cameFromList = false;
-        if (view !== 'albums') {
-            view = 'albums';
+        closeDrawer();
+        if (view !== 'start') {
+            view = 'start';
+            shown = null;
             $('albumView').hidden = true;
-            $('albumsView').hidden = false;
-            window.scrollTo(0, albumsScroll);
+            $('startView').hidden = false;
+            renderStart();
+            window.scrollTo(0, startScroll);
         }
         document.title = DATA.title;
     }
 
-    function showAlbum(a) {
-        const al = albums[a];
-        if (view === 'albums') albumsScroll = window.scrollY;
-        const changed = shownAlbum !== a;
-        if (changed) {
-            shownAlbum = a;
+    // ---- Inside an album ----
+    const ancestors = n => { const out = []; for (let p = n.parent; p && p !== root; p = p.parent) out.unshift(p); return out; };
+
+    function renderSidebar(n) {
+        // The album's place in the tree is shown: its parents and its own sub-albums open.
+        for (const a of ancestors(n)) open.add(a.path);
+        if (n.children.length) open.add(n.path);
+        const tree = $('sideTree');
+        tree.replaceChildren(treeRows(top, 0, { current: n }));
+        const here = tree.querySelector('.row.current');
+        if (here) here.scrollIntoView({ block: 'nearest' });
+    }
+
+    function showAlbum(n) {
+        if (view === 'start') startScroll = window.scrollY;
+        const wasStart = view === 'start';
+        view = 'album';
+        closeDrawer();
+        $('startView').hidden = true;
+        $('albumView').hidden = false;
+        if (shown !== n) {
+            shown = n;
+            const crumbs = $('crumbs');
+            crumbs.replaceChildren();
+            const home = el('a', '', DATA.title);
+            home.href = '#';
+            if (n.isRoot) crumbs.append(el('span', 'here', DATA.title));
+            else {
+                crumbs.append(home);
+                for (const a of ancestors(n)) {
+                    const link = el('a', '', a.name);
+                    link.href = href(a);
+                    crumbs.append(el('span', 'sep', '›'), link);
+                }
+                crumbs.append(el('span', 'sep', '›'), el('span', 'here', n.name));
+            }
+            $('albumCount').textContent = describe(n);
+
+            const subs = $('subCards');
+            subs.replaceChildren();
+            for (const c of n.children) subs.append(card(c, false));
+            $('subAlbums').hidden = n.children.length === 0;
+
             const grid = $('photoGrid');
             grid.replaceChildren();
-            al.photos.forEach((p, j) => {
-                const link = document.createElement('a');
-                link.href = '#a=' + a + '&p=' + j;
+            n.photos.forEach((p, j) => {
+                const link = el('a');
+                link.href = href(n, j);
                 link.title = fileName(p);
-                const img = document.createElement('img');
+                const img = el('img');
                 img.loading = 'lazy';
                 img.decoding = 'async';
                 img.alt = fileName(p);
@@ -162,28 +476,50 @@ main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(-
                 link.append(img);
                 grid.append(link);
             });
-            $('albumTitle').textContent = al.name;
-            $('albumCount').textContent = count(al.photos.length, 'photo', 'photos');
+            $('photoSection').hidden = n.photos.length === 0;
+            $('photosLabel').hidden = n.children.length === 0;
+            renderSidebar(n);
+            window.scrollTo(0, 0);
+        } else if (wasStart) {
+            window.scrollTo(0, 0);
         }
-        const wasAlbums = view === 'albums';
-        view = 'album';
-        $('albumsView').hidden = true;
-        $('albumView').hidden = false;
-        if (changed || wasAlbums) window.scrollTo(0, 0);
-        document.title = al.name + ' – ' + DATA.title;
+        document.title = n.name + ' – ' + DATA.title;
     }
 
-    function openPhoto(a, p) {
-        current = { a, p };
-        const photos = albums[a].photos;
+    function leaveAlbum() {
+        if (!shown) return;
+        const up = shown.parent && shown.parent !== root ? href(shown.parent) : '#';
+        if (up === '#') location.hash = ''; else location.hash = up;
+    }
+
+    // Sidebar: beside the album on wide screens (it can be hidden), a drawer on narrow ones.
+    const narrow = window.matchMedia('(max-width: 899px)');
+    if (store.get('sidebar', 'shown') === 'hidden') document.body.classList.add('side-collapsed');
+    function closeDrawer() { document.body.classList.remove('drawer-open'); }
+    $('menuBtn').addEventListener('click', () => {
+        if (narrow.matches) document.body.classList.toggle('drawer-open');
+        else { document.body.classList.remove('side-collapsed'); store.set('sidebar', 'shown'); }
+    });
+    $('sideClose').addEventListener('click', () => {
+        if (narrow.matches) closeDrawer();
+        else { document.body.classList.add('side-collapsed'); store.set('sidebar', 'hidden'); }
+    });
+    $('backdrop').addEventListener('click', closeDrawer);
+    $('backBtn').addEventListener('click', leaveAlbum);
+    $('photoGrid').addEventListener('click', e => { if (e.target.closest('a')) cameFromGrid = true; });
+
+    // ---- Photo viewer ----
+    function openPhoto(n, p) {
+        current = { node: n, p };
+        const photos = n.photos;
         const src = url(photos[p]);
         if (lbImg.getAttribute('src') !== src) lbImg.src = src;
         lbImg.alt = fileName(photos[p]);
         $('lbCount').textContent = (p + 1) + ' / ' + photos.length;
         $('lbName').textContent = fileName(photos[p]);
-        const open = $('lbOpen');
-        open.href = src;
-        open.setAttribute('download', fileName(photos[p]));
+        const openLink = $('lbOpen');
+        openLink.href = src;
+        openLink.setAttribute('download', fileName(photos[p]));
         $('lbPrev').hidden = p === 0;
         $('lbNext').hidden = p === photos.length - 1;
         if (!lb.classList.contains('open')) {
@@ -201,41 +537,36 @@ main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(-
         cameFromGrid = false;
     }
 
-    // The URL hash holds the place (#a=album&p=photo), so Back, refresh and bookmarks work.
-    function route() {
-        const h = new URLSearchParams(location.hash.slice(1));
-        const a = h.has('a') ? parseInt(h.get('a'), 10) : -1;
-        const p = h.has('p') ? parseInt(h.get('p'), 10) : -1;
-        if (!(a >= 0 && a < albums.length)) { showAlbums(); return; }
-        showAlbum(a);
-        if (p >= 0 && p < albums[a].photos.length) openPhoto(a, p); else closeViewer();
-    }
-
     function step(d) {
         const p = current.p + d;
-        if (p >= 0 && p < albums[current.a].photos.length) location.replace('#a=' + current.a + '&p=' + p);
+        if (p >= 0 && p < current.node.photos.length) location.replace(href(current.node, p));
     }
 
     function leaveViewer() {
-        if (cameFromGrid) history.back(); else location.replace('#a=' + current.a);
+        if (cameFromGrid) history.back(); else location.replace(href(current.node));
     }
 
-    function leaveAlbum() {
-        if (cameFromList) history.back(); else location.hash = '';
+    // The URL hash holds the place (#a=album folder&p=photo), so Back, refresh and bookmarks work.
+    function route() {
+        const h = new URLSearchParams(location.hash.slice(1));
+        const n = h.has('a') ? nodeFor(h.get('a')) : null;
+        if (!n) { showStart(); return; }
+        showAlbum(n);
+        const p = h.has('p') ? parseInt(h.get('p'), 10) : -1;
+        if (p >= 0 && p < n.photos.length) openPhoto(n, p); else closeViewer();
     }
 
-    const root = document.documentElement;
-    const canFullscreen = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+    const docEl = document.documentElement;
+    const canFullscreen = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
     $('lbFull').hidden = !canFullscreen;
     function toggleFullscreen() {
         if (!canFullscreen) return;
         const result = (document.fullscreenElement || document.webkitFullscreenElement)
             ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
-            : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+            : (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl);
         if (result && result.catch) result.catch(() => {});
     }
 
-    $('backBtn').addEventListener('click', leaveAlbum);
     $('lbClose').addEventListener('click', leaveViewer);
     $('lbPrev').addEventListener('click', () => step(-1));
     $('lbNext').addEventListener('click', () => step(1));
@@ -252,7 +583,9 @@ main{padding:8px calc(16px + var(--pr)) calc(24px + var(--pb)) calc(16px + var(-
             else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
             else return;
             e.preventDefault();
-        } else if (view === 'album' && e.key === 'Escape') {
+        } else if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) {
+            closeDrawer();
+        } else if (view === 'album' && e.key === 'Escape' && !(e.target instanceof HTMLSelectElement)) {
             leaveAlbum();
         }
     });

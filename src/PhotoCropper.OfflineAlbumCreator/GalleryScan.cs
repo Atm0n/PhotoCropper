@@ -42,8 +42,8 @@ internal sealed class GalleryScan(string root, string title)
         if (photos.Count > 0)
         {
             photos.Sort(NaturalComparer.Instance);
-            string name = dir == root ? title : Relative(dir).Replace("/", " / ", StringComparison.Ordinal);
-            Albums.Add(new Album(name, photos));
+            bool isRoot = dir == root;
+            Albums.Add(new Album(isRoot ? title : Path.GetFileName(dir), isRoot ? string.Empty : Relative(dir), photos));
         }
 
         var subfolders = Directory.EnumerateDirectories(dir, "*", Options).Where(d => !IsDotName(d)).ToList();

@@ -35,8 +35,22 @@ public sealed class GalleryBuilderTests : IDisposable
         result.PhotoCount.ShouldBe(4);
         result.OutputPath.ShouldBe(Path.Combine(_root, GalleryBuilder.DefaultFileName));
         var albums = ReadAlbums(result.OutputPath);
-        albums.Select(a => a.Name).ShouldBe(["Family", "Christmas", "Summer", "Summer / Beach"]);
+        albums.Select(a => a.Name).ShouldBe(["Family", "Christmas", "Summer", "Beach"]);
+        albums.Select(a => a.Path).ShouldBe(["", "Christmas", "Summer", "Summer/Beach"]);
         albums[3].Photos.ShouldBe(["Summer/Beach/b.png"]);
+    }
+
+    [Fact]
+    public void BuildShouldGiveAnAlbumUnderAFolderWithoutPhotosItsFullPath()
+    {
+        Touch("2024/Summer/a.jpg");
+
+        var result = GalleryBuilder.Build(_root);
+
+        var albums = ReadAlbums(result.OutputPath);
+        albums.Count.ShouldBe(1);
+        albums[0].Name.ShouldBe("Summer");
+        albums[0].Path.ShouldBe("2024/Summer");
     }
 
     [Fact]
@@ -165,11 +179,12 @@ public sealed class GalleryBuilderTests : IDisposable
         return JsonDocument.Parse(html[start..end]);
     }
 
-    private static List<(string Name, string[] Photos)> ReadAlbums(string htmlPath)
+    private static List<(string Name, string Path, string[] Photos)> ReadAlbums(string htmlPath)
     {
         using var data = ReadData(htmlPath);
         return [.. data.RootElement.GetProperty("albums").EnumerateArray().Select(a => (
             a.GetProperty("name").GetString()!,
+            a.GetProperty("path").GetString()!,
             a.GetProperty("photos").EnumerateArray().Select(p => p.GetString()!).ToArray()))];
     }
 }

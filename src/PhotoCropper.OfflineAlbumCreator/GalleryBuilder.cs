@@ -83,6 +83,7 @@ public static class GalleryBuilder
             {
                 json.WriteStartObject();
                 json.WriteString("name", album.Name);
+                json.WriteString("path", album.Path);
                 json.WriteStartArray("photos");
                 foreach (string photo in album.Photos) json.WriteStringValue(photo);
                 json.WriteEndArray();
