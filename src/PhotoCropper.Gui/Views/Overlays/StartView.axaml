@@ -39,7 +39,7 @@
 		</Button>
 
 		<ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-			<StackPanel MaxWidth="760" Margin="24,0,24,32" Spacing="22">
+			<StackPanel MaxWidth="880" Margin="24,0,24,32" Spacing="22">
 				<StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center" Margin="0,12,0,0">
 					<Image Source="avares://PhotoCropper.Gui/Assets/app_icon.png" Width="56" Height="56"/>
 					<StackPanel VerticalAlignment="Center" Spacing="2">
@@ -48,27 +48,34 @@
 					</StackPanel>
 				</StackPanel>
 
-				<!-- The three ways in -->
-				<UniformGrid Columns="3" IsVisible="{Binding !IsCreating}">
-					<Button Classes="startAction primary" Margin="0,0,8,0" Command="{Binding NewProjectCommand}">
+				<!-- The three ways into a project, and the offline gallery (apart from projects) -->
+				<UniformGrid Columns="4" IsVisible="{Binding !IsCreating}">
+					<Button Classes="startAction primary" Margin="0,0,6,0" Command="{Binding NewProjectCommand}">
 						<StackPanel Spacing="4">
 							<TextBlock Text="＋" FontSize="22" FontWeight="Bold"/>
-							<TextBlock Text="{DynamicResource BtnNewProject}" FontSize="16" FontWeight="SemiBold"/>
+							<TextBlock Text="{DynamicResource BtnNewProject}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
 							<TextBlock Text="{DynamicResource TipNewProject}" FontSize="12" TextWrapping="Wrap" Opacity="0.85"/>
 						</StackPanel>
 					</Button>
-					<Button Classes="startAction" Margin="4,0" Command="{Binding OpenProjectCommand}">
+					<Button Classes="startAction" Margin="3,0" Command="{Binding OpenProjectCommand}">
 						<StackPanel Spacing="4">
 							<TextBlock Text="📂" FontSize="20"/>
-							<TextBlock Text="{DynamicResource BtnOpenProject}" FontSize="16" FontWeight="SemiBold"/>
+							<TextBlock Text="{DynamicResource BtnOpenProject}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
 							<TextBlock Text="{DynamicResource TipOpenProject}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
 						</StackPanel>
 					</Button>
-					<Button Classes="startAction" Margin="8,0,0,0" Command="{Binding RestoreOnlyCommand}">
+					<Button Classes="startAction" Margin="3,0" Command="{Binding RestoreOnlyCommand}">
 						<StackPanel Spacing="4">
 							<TextBlock Text="✨" FontSize="20"/>
-							<TextBlock Text="{DynamicResource BtnRestoreOnly}" FontSize="16" FontWeight="SemiBold"/>
+							<TextBlock Text="{DynamicResource BtnRestoreOnly}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
 							<TextBlock Text="{DynamicResource TipRestoreOnly}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+						</StackPanel>
+					</Button>
+					<Button Classes="startAction" Margin="6,0,0,0" Command="{Binding OfflineGalleryCommand}">
+						<StackPanel Spacing="4">
+							<TextBlock Text="🖼️" FontSize="20"/>
+							<TextBlock Text="{DynamicResource BtnOfflineGallery}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+							<TextBlock Text="{DynamicResource TipOfflineGallery}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
 						</StackPanel>
 					</Button>
 				</UniformGrid>

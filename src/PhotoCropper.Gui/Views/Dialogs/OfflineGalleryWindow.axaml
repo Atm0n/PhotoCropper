@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PhotoCropper.Gui.ViewModels"
+        x:Class="PhotoCropper.Gui.Dialogs.OfflineGalleryWindow"
+        x:DataType="vm:OfflineGalleryViewModel"
+        Title="{DynamicResource TitleOfflineGallery}"
+        Icon="avares://PhotoCropper.Gui/Assets/app_icon.png"
+        Width="540"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppModalBackgroundBrush}"
+        Foreground="{DynamicResource AppTextPrimaryBrush}">
+
+	<Border Padding="25">
+		<StackPanel Spacing="16">
+			<!-- Header -->
+			<StackPanel Orientation="Horizontal" Spacing="12">
+				<Border Background="{DynamicResource AppSuccessBackgroundBrush}" CornerRadius="20" Width="40" Height="40" VerticalAlignment="Top">
+					<TextBlock Text="🖼️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				</Border>
+				<StackPanel VerticalAlignment="Center" Spacing="2">
+					<TextBlock Text="{DynamicResource TitleOfflineGallery}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppSuccessTextBrush}"/>
+					<TextBlock Text="{DynamicResource DescOfflineGallery}" FontSize="12" Foreground="{DynamicResource AppTextSecondaryBrush}" TextWrapping="Wrap" MaxWidth="420"/>
+				</StackPanel>
+			</StackPanel>
+
+			<Rectangle Height="1" Fill="{DynamicResource AppSeparatorBrush}" Margin="0,2"/>
+
+			<!-- Folder -->
+			<StackPanel Spacing="6">
+				<TextBlock Text="{DynamicResource LblGalleryFolder}" FontSize="12" FontWeight="SemiBold"/>
+				<Grid ColumnDefinitions="*, Auto">
+					<Panel Grid.Column="0" VerticalAlignment="Center">
+						<TextBlock Text="{Binding Folder}" IsVisible="{Binding HasFolder}" FontSize="13" TextTrimming="CharacterEllipsis"
+								   ToolTip.Tip="{Binding Folder}"/>
+						<TextBlock Text="{DynamicResource LblGalleryNoFolder}" IsVisible="{Binding !HasFolder}" FontSize="13"
+								   Foreground="{DynamicResource AppTextMutedBrush}"/>
+					</Panel>
+					<Button Grid.Column="1" x:Name="btnChooseFolder" Command="{Binding ChooseFolderCommand}" Margin="10,0,0,0" Padding="12,6" CornerRadius="6"
+							Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+						<TextBlock Text="{DynamicResource BtnChooseFolder}" FontSize="13"/>
+					</Button>
+				</Grid>
+			</StackPanel>
+
+			<!-- Title -->
+			<StackPanel Spacing="6">
+				<TextBlock Text="{DynamicResource LblGalleryTitle}" FontSize="12" FontWeight="SemiBold"/>
+				<TextBox Text="{Binding Title}" FontSize="14" ToolTip.Tip="{DynamicResource TipGalleryTitle}"/>
+			</StackPanel>
+
+			<!-- What the folder holds -->
+			<StackPanel Spacing="4" IsVisible="{Binding HasFolder}">
+				<ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="4" MinHeight="4"/>
+				<TextBlock Text="{Binding Summary}" FontSize="13" Foreground="{DynamicResource AppTextSecondaryBrush}" TextWrapping="Wrap"
+						   IsVisible="{Binding Summary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+				<TextBlock Text="{Binding Warning}" FontSize="12" Foreground="{DynamicResource AppTextMutedBrush}" TextWrapping="Wrap"
+						   IsVisible="{Binding Warning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+			</StackPanel>
+
+			<!-- Result -->
+			<Border IsVisible="{Binding HasResult}" Padding="12,10" CornerRadius="6" Background="{DynamicResource AppSuccessBackgroundBrush}">
+				<TextBlock Text="{Binding ResultMessage}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource AppSuccessTextBrush}"/>
+			</Border>
+			<Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Padding="12,10" CornerRadius="6"
+					BorderThickness="1" BorderBrush="{DynamicResource AppDangerTextBrush}">
+				<TextBlock Text="{Binding ErrorMessage}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource AppDangerTextBrush}"/>
+			</Border>
+
+			<!-- Actions -->
+			<Grid ColumnDefinitions="Auto, *, Auto" Margin="0,4,0,0">
+				<StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasResult}">
+					<Button Command="{Binding OpenGalleryCommand}" Padding="12,8" CornerRadius="6"
+							Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+						<TextBlock Text="{DynamicResource BtnOpenGallery}" FontSize="13"/>
+					</Button>
+					<Button Command="{Binding OpenFolderCommand}" Padding="12,8" CornerRadius="6"
+							Background="{DynamicResource AppSubtleCardBrush}" Foreground="{DynamicResource AppTextPrimaryBrush}">
+						<TextBlock Text="{DynamicResource BtnOpenGalleryFolder}" FontSize="13"/>
+					</Button>
+				</StackPanel>
+				<StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+					<Button Click="BtnClose_Click" Padding="16,8" CornerRadius="6"
+							Background="{DynamicResource AppButtonDefaultBrush}" Foreground="{DynamicResource AppButtonDefaultTextBrush}">
+						<TextBlock Text="{DynamicResource BtnClose}" FontSize="13"/>
+					</Button>
+					<Button Command="{Binding CreateCommand}" Padding="18,8" CornerRadius="6"
+							Background="{DynamicResource AppButtonAccentBrush}" Foreground="{DynamicResource AppButtonAccentTextBrush}">
+						<TextBlock Text="{DynamicResource BtnCreateGallery}" FontSize="13" FontWeight="SemiBold"/>
+					</Button>
+				</StackPanel>
+			</Grid>
+		</StackPanel>
+	</Border>
+</Window>

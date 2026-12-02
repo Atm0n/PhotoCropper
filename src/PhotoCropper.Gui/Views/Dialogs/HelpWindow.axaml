@@ -37,6 +37,14 @@
 					</StackPanel>
 				</Border>
 
+				<!-- The offline gallery: on the start screen, apart from projects -->
+				<Border Background="{DynamicResource AppCardBackgroundBrush}" Padding="20" CornerRadius="8" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+					<StackPanel Spacing="6">
+						<TextBlock Text="{DynamicResource HelpGalleryTitle}" FontWeight="Bold" Foreground="{DynamicResource AppAccentBrush}"/>
+						<TextBlock Text="{DynamicResource HelpGalleryDesc}" TextWrapping="Wrap" Foreground="{DynamicResource AppTextSecondaryBrush}"/>
+					</StackPanel>
+				</Border>
+
 				<TextBlock Text="{DynamicResource HelpSectionCrops}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppTextPrimaryBrush}" Margin="10,5,10,-15"/>
 				<UniformGrid Columns="2">
 					<StackPanel Margin="10" Spacing="5">

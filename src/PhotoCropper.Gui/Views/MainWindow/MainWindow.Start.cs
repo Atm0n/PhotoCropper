@@ -59,6 +59,8 @@ internal sealed partial class MainWindow : IStartHost
         }
     }
 
+    Task IStartHost.ShowOfflineGalleryAsync() => new Dialogs.OfflineGalleryWindow().ShowDialog(this);
+
     async Task<string?> IStartHost.PickFolderAsync(string title)
     {
         if (StorageProvider is not { } storage) return null;
