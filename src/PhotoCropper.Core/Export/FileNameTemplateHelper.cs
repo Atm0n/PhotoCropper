@@ -52,9 +52,6 @@ public static partial class FileNameTemplateHelper
         '\\', '/', ':', '*', '?', '"', '<', '>', '|'
     ];
 
-    [GeneratedRegex(@"^[\W_]+|[\W_]+$")]
-    private static partial Regex SeparatorTrimRegex();
-
     [GeneratedRegex(@"([_\-\s]){2,}")]
     private static partial Regex DuplicateSeparatorRegex();
 

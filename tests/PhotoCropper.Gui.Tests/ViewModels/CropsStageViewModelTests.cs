@@ -353,7 +353,7 @@ public sealed class CropsStageViewModelTests : IDisposable
     [Fact]
     public async Task OpeningAScanListsItsPhotosAndShowsTheFirst()
     {
-        var (vm, engine) = await OpenScanWithTwoPhotosAsync();
+        var (vm, _) = await OpenScanWithTwoPhotosAsync();
         using var _ = vm;
 
         vm.Photos.Count.ShouldBe(2);

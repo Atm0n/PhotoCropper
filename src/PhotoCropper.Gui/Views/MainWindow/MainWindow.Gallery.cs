@@ -25,8 +25,6 @@ internal sealed partial class MainWindow
 
     private Task RotateSelectedPhotosAsync() => _isLoading ? Task.CompletedTask : _cropsVm.RotateSelectedPhotosAsync();
 
-    private Task RotateSelectedPhotosCcwAsync() => _isLoading ? Task.CompletedTask : _cropsVm.RotateSelectedPhotosCounterClockwiseAsync();
-
     private void SelectAllGalleryPhotos() => _cropsVm.SelectAllCommand.Execute(null);
 
     private void ClearGallerySelection() => _cropsVm.ClearSelectionCommand.Execute(null);

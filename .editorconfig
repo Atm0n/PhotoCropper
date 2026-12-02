@@ -73,6 +73,12 @@ dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readon
 dotnet_naming_style.pascal_case.capitalization = pascal_case
 dotnet_diagnostic.IDE1006.severity = warning
 
+# No dead code: unused private members, values assigned and never read, unused parameters.
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+
 # Left to the writer: the code uses both freely.
 csharp_style_var_for_built_in_types = false:silent
 csharp_style_var_when_type_is_apparent = true:silent
