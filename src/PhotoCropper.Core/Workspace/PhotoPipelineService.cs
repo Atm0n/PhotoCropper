@@ -115,7 +115,13 @@ public static class PhotoPipelineService
         for (int i = 0; i < photos.Count; i++)
         {
             byte[] png = PhotoExporter.EncodePhoto(photos[i].Image, AppConstants.FormatPng, 100, null, xDpi, yDpi);
-            records[i].Cropped = WriteIfChanged(workDirectory, Path.Combine(croppedDir, $"{records[i].Id}.png"), png, records[i].Cropped);
+            var previous = records[i].Cropped;
+            records[i].Cropped = WriteIfChanged(workDirectory, Path.Combine(croppedDir, $"{records[i].Id}.png"), png, previous);
+            // A new image may be another kind of print: a guessed type is looked at again, a chosen one kept.
+            if (!ReferenceEquals(records[i].Cropped, previous) && !records[i].StyleSetByUser)
+            {
+                records[i].Style = Extraction.PhotoStyle.Unknown;
+            }
         }
 
         // 3. Remove the files of photos that no longer exist.
@@ -317,7 +323,8 @@ public static class PhotoPipelineService
     private static bool IsRenderFailure(Exception ex) => ex is IOException or UnauthorizedAccessException or InvalidOperationException;
 
     /// <summary>A photo's final version, encoded and waiting to be written, with what it was made from.</summary>
-    private sealed record RenderedFinal(byte[] Bytes, ProjectFile RenderedFrom, RestorationSettings Restoration, string RepairsFingerprint, PhotoExportMetadata? Metadata);
+    private sealed record RenderedFinal(
+        byte[] Bytes, ProjectFile RenderedFrom, RestorationSettings Restoration, string RepairsFingerprint, PhotoExportMetadata? Metadata, Extraction.PhotoStyle Style);
 
     /// <summary>Reads the photo's cropped file, then restores and encodes it. Names and records nothing.</summary>
     private static RenderedFinal Render(string workDirectory, ProjectPhoto photo, FinalRenderOptions options)
@@ -340,13 +347,16 @@ public static class PhotoPipelineService
         var (xDpi, yDpi) = PhotoExporter.GetDpiFromSource(croppedPath);
         // Repair-brush strokes apply only if they were painted on a cropped photo of this size.
         var repairs = Extraction.PhotoRepairService.ApplicableRepairs(photo, cropped);
+        // The type is looked at on the cropped photo (as Finish does), before restoration changes its colours.
+        var style = photo.Style == Extraction.PhotoStyle.Unknown ? Extraction.PhotoStyleClassifier.Classify(cropped) : photo.Style;
         byte[] bytes = RestoreStage.RestoreAndEncode(cropped, restoration, options.Format, options.JpegQuality, metadata, xDpi, yDpi, repairs);
-        return new RenderedFinal(bytes, renderedFrom, restoration, repairsFingerprint, metadata);
+        return new RenderedFinal(bytes, renderedFrom, restoration, repairsFingerprint, metadata, style);
     }
 
     /// <summary>Names and writes a rendered final file, replacing the photo's previous one, and records it.</summary>
     private static void WriteFinal(string workDirectory, WorkspaceSessionState session, ProjectPhoto photo, FinalRenderOptions options, RenderedFinal rendered)
     {
+        if (photo.Style == Extraction.PhotoStyle.Unknown) photo.Style = rendered.Style;
         string extension = string.Equals(options.Format, AppConstants.FormatPng, StringComparison.OrdinalIgnoreCase) ? ".png" : ".jpg";
         string fileName = FinalFileName(workDirectory, session, photo, options.FileNamePattern, rendered.Metadata, extension);
 
@@ -394,12 +404,14 @@ public static class PhotoPipelineService
         string workDirectory, WorkspaceSessionState session, ProjectPhoto photo, string pattern, PhotoExportMetadata? metadata, string extension) =>
         FileNameTemplateHelper.FormatFileName(
             pattern,
-            GetOriginalName(photo),
-            photo.Number,
-            CountSiblings(session, photo),
-            metadata,
-            extension,
-            ProjectWorkspaceService.GetProjectName(workDirectory));
+            new FileNameParts(GetOriginalName(photo), photo.Number)
+            {
+                Total = CountSiblings(session, photo),
+                Metadata = metadata,
+                ProjectName = ProjectWorkspaceService.GetProjectName(workDirectory),
+                Style = photo.Style
+            },
+            extension);
 
     /// <summary>
     /// The project's final photos whose names no longer follow the naming pattern (it was changed after they were
@@ -428,6 +440,9 @@ public static class PhotoPipelineService
             return false;
         }
 
+        // Its type isn't known yet, so its name can't have it: renaming looks at the photo first.
+        if (photo.Style == Extraction.PhotoStyle.Unknown && FileNameTemplateHelper.UsesType(options.FileNamePattern)) return true;
+
         string expected = FinalFileName(workDirectory, session, photo, options.FileNamePattern, photo.Metadata ?? options.DefaultMetadata, Path.GetExtension(path));
         // "name (2).jpg" is still the right name: a copy number only means another file had it first.
         return !IsNameOrNumberedCopy(Path.GetFileName(path), Path.GetFileNameWithoutExtension(expected), Path.GetExtension(expected));
@@ -442,6 +457,11 @@ public static class PhotoPipelineService
     {
         var misnamed = GetMisnamedFinals(workDirectory, session, options);
         if (misnamed.Count == 0) return 0;
+
+        foreach (var photo in misnamed.Where(p => p.Style == Extraction.PhotoStyle.Unknown))
+        {
+            photo.Style = DetectStyle(workDirectory, photo);
+        }
 
         string finalDir = ProjectWorkspaceService.GetFinalDirectory(workDirectory);
         var moved = new List<(ProjectPhoto Photo, string Temp, string Name)>();
@@ -473,6 +493,25 @@ public static class PhotoPipelineService
             }
             return renamed;
         }
+    }
+
+    /// <summary>
+    /// Looks at what kind of print a photo is, from its cropped file (its final one if that is gone); unknown when
+    /// neither can be read.
+    /// </summary>
+    public static Extraction.PhotoStyle DetectStyle(string workDirectory, ProjectPhoto photo)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
+        ArgumentNullException.ThrowIfNull(photo);
+        foreach (var file in new[] { photo.Cropped, photo.Final })
+        {
+            if (file?.GetFullPath(workDirectory) is { } path && File.Exists(path))
+            {
+                var style = Extraction.PhotoStyleClassifier.ClassifyFile(path);
+                if (style != Extraction.PhotoStyle.Unknown) return style;
+            }
+        }
+        return Extraction.PhotoStyle.Unknown;
     }
 
     private static bool TryMove(string from, string to)

@@ -1,5 +1,6 @@
 using OpenCvSharp;
 using PhotoCropper.Core.Export;
+using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.TestHelpers;
 
@@ -50,15 +51,48 @@ public sealed class PhotoPipelineServiceTests : IDisposable
     private string ProjectName => ProjectWorkspaceService.GetProjectName(_workDir);
 
     [Fact]
-    public void RenderFinalByDefaultShouldNameThePhotoAfterItsProjectScanAndNumber()
+    public void RenderFinalByDefaultShouldNameThePhotoAfterItsProjectTypeScanAndNumber()
     {
         using var a = Photo(100);
         using var b = Photo(150);
         var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        photos[0].Style = PhotoStyle.Color;
+        photos[1].Style = PhotoStyle.BlackAndWhite;
 
         PhotoPipelineService.RenderFinals(_workDir, _session, photos, new FinalRenderOptions(), onFailure: null);
 
-        photos.Select(p => Path.GetFileName(Full(p.Final!))).ShouldBe([$"{ProjectName}_0001_001.jpg", $"{ProjectName}_0001_002.jpg"]);
+        photos.Select(p => Path.GetFileName(Full(p.Final!))).ShouldBe([$"{ProjectName}_3 Colour_0001_001.jpg", $"{ProjectName}_1 BW_0001_002.jpg"]);
+    }
+
+    [Fact]
+    public void RenderFinalShouldLookAtThePhotoWhenItsTypeIsNotKnown()
+    {
+        using var grey = new Mat(40, 60, MatType.CV_8UC3, new Scalar(120, 120, 120));
+        var photo = Save((grey, Box(100, 100)))[0];
+        photo.Style.ShouldBe(PhotoStyle.Unknown);
+
+        PhotoPipelineService.RenderFinal(_workDir, _session, photo, new FinalRenderOptions());
+
+        photo.Style.ShouldBe(PhotoStyle.BlackAndWhite);
+        Path.GetFileName(Full(photo.Final!)).ShouldBe($"{ProjectName}_1 BW_0001_001.jpg");
+    }
+
+    [Fact]
+    public void SaveCroppedPhotosWithANewImageShouldForgetAGuessedTypeButKeepAChosenOne()
+    {
+        using var a = Photo(100);
+        using var b = Photo(150);
+        var first = Save((a, Box(100, 100)), (b, Box(300, 300)));
+        first[0].Style = PhotoStyle.Sepia;
+        first[1].Style = PhotoStyle.Sepia;
+        first[1].StyleSetByUser = true;
+
+        using var a2 = Photo(200);
+        using var b2 = Photo(220);
+        var again = Save((a2, Box(100, 100)), (b2, Box(300, 300)));
+
+        again[0].Style.ShouldBe(PhotoStyle.Unknown);
+        again[1].Style.ShouldBe(PhotoStyle.Sepia);
     }
 
     [Fact]
@@ -68,6 +102,8 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         using var b = Photo(150);
         var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
         PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, onFailure: null);
+        photos[0].Style = PhotoStyle.Sepia;
+        photos[1].Style = PhotoStyle.BlackAndWhite;
         byte[] firstBytes = File.ReadAllBytes(Full(photos[0].Final!));
         var options = new FinalRenderOptions();
 
@@ -76,7 +112,7 @@ public sealed class PhotoPipelineServiceTests : IDisposable
 
         string finalDir = ProjectWorkspaceService.GetFinalDirectory(_workDir);
         Directory.GetFiles(finalDir).Select(Path.GetFileName).Order()
-            .ShouldBe([$"{ProjectName}_0001_001.jpg", $"{ProjectName}_0001_002.jpg"]);
+            .ShouldBe([$"{ProjectName}_1 BW_0001_002.jpg", $"{ProjectName}_2 Sepia_0001_001.jpg"]);
         File.ReadAllBytes(Full(photos[0].Final!)).ShouldBe(firstBytes);
         photos.ShouldAllBe(p => !p.IsFinalStale && p.Final!.IsUnchangedOnDisk(_workDir));
         PhotoPipelineService.GetMisnamedFinals(_workDir, _session, options).ShouldBeEmpty();
@@ -110,12 +146,13 @@ public sealed class PhotoPipelineServiceTests : IDisposable
         using var b = Photo(150);
         var photos = Save((a, Box(100, 100)), (b, Box(300, 300)));
         PhotoPipelineService.RenderFinals(_workDir, _session, photos, Legacy, onFailure: null);
+        photos[1].Style = PhotoStyle.Color;
         File.AppendAllText(Full(photos[0].Final!), "edited");
 
         PhotoPipelineService.RenameFinals(_workDir, _session, new FinalRenderOptions()).ShouldBe(1);
 
         Path.GetFileName(Full(photos[0].Final!)).ShouldBe("scan_0001_1.jpg");
-        Path.GetFileName(Full(photos[1].Final!)).ShouldBe($"{ProjectName}_0001_002.jpg");
+        Path.GetFileName(Full(photos[1].Final!)).ShouldBe($"{ProjectName}_3 Colour_0001_002.jpg");
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using PhotoCropper.Core.Export;
+using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Gui.Services;
 using System.Globalization;
@@ -244,7 +245,10 @@ internal sealed partial class ExportSettingsDialog : Window
             meta.Description = txtMetadataDesc.Text;
         }
 
-        string previewFile = FileNameTemplateHelper.FormatPreview(pattern, _sampleOriginal, 1, 4, meta, ext, _sampleProject);
+        string previewFile = FileNameTemplateHelper.FormatPreview(
+            pattern,
+            new FileNameParts(_sampleOriginal, 1) { Total = 4, Metadata = meta, ProjectName = _sampleProject, Style = PhotoStyle.BlackAndWhite },
+            ext);
         txtNamingPreview.Text = LocalizationService.Format(ResourceKeys.LblNamingPreview, "Preview: {0}", previewFile);
     }
 

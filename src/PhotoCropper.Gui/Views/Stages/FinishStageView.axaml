@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:PhotoCropper.Gui.ViewModels"
+             xmlns:ex="using:PhotoCropper.Core.Extraction"
              xmlns:local="using:PhotoCropper.Gui.Views.Stages"
              x:Class="PhotoCropper.Gui.Views.Stages.FinishStageView"
              x:DataType="vm:FinishStageViewModel">
@@ -171,6 +172,19 @@
 						<DataTemplate x:DataType="vm:FinishPhotoViewModel">
 							<Border Classes="photoCard" Classes.marked="{Binding IsMarked}" Width="240" Margin="6" Padding="10" CornerRadius="8"
 									Background="{DynamicResource AppPhotoCardBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1">
+								<!-- Right-click: set the type by hand when the automatic one is wrong (all marked photos if this one is marked) -->
+								<Border.ContextMenu>
+									<ContextMenu>
+										<MenuItem Header="{DynamicResource MenuPhotoType}">
+											<MenuItem Header="{DynamicResource StyleBlackAndWhite}" Command="{Binding ChooseStyleCommand}" CommandParameter="{x:Static ex:PhotoStyle.BlackAndWhite}"/>
+											<MenuItem Header="{DynamicResource StyleSepia}" Command="{Binding ChooseStyleCommand}" CommandParameter="{x:Static ex:PhotoStyle.Sepia}"/>
+											<MenuItem Header="{DynamicResource StyleFadedColor}" Command="{Binding ChooseStyleCommand}" CommandParameter="{x:Static ex:PhotoStyle.FadedColor}"/>
+											<MenuItem Header="{DynamicResource StyleColor}" Command="{Binding ChooseStyleCommand}" CommandParameter="{x:Static ex:PhotoStyle.Color}"/>
+											<Separator/>
+											<MenuItem Header="{DynamicResource MenuStyleAutomatic}" Command="{Binding ChooseStyleCommand}"/>
+										</MenuItem>
+									</ContextMenu>
+								</Border.ContextMenu>
 								<StackPanel Spacing="6">
 									<Panel>
 										<Image Source="{Binding Thumbnail}" Height="160" Stretch="Uniform"/>

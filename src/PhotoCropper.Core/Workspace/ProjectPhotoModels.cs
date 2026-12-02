@@ -246,6 +246,16 @@ public sealed class ProjectPhoto
     /// <summary>Per-photo metadata; when null, the export's default metadata is used.</summary>
     public PhotoExportMetadata? Metadata { get; set; }
 
+    /// <summary>
+    /// What kind of print it is (black and white, sepia, colour), for the {type} in file names and the Finish
+    /// filters. Found from the cropped photo's colours unless <see cref="StyleSetByUser"/>; unknown until looked at.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Extraction.PhotoStyle>))]
+    public Extraction.PhotoStyle Style { get; set; }
+
+    /// <summary>The user chose <see cref="Style"/>: it is kept when the photo is cropped again.</summary>
+    public bool StyleSetByUser { get; set; }
+
     /// <summary>The final photo in Final/.</summary>
     public ProjectFile? Final { get; set; }
 

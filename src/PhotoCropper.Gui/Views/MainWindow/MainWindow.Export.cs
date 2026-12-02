@@ -59,12 +59,13 @@ internal sealed partial class MainWindow
 
         string suggestedName = FileNameTemplateHelper.FormatFileName(
             settings.FileNamePattern,
-            baseName,
-            photoIndex + 1,
-            engine.DetectedPhotos.Count,
-            scanMetadata,
-            defaultExt,
-            WorkDirectory is { } project ? ProjectWorkspaceService.GetProjectName(project) : null);
+            new FileNameParts(baseName, photoIndex + 1)
+            {
+                Total = engine.DetectedPhotos.Count,
+                Metadata = scanMetadata,
+                ProjectName = WorkDirectory is { } project ? ProjectWorkspaceService.GetProjectName(project) : null
+            },
+            defaultExt);
 
         var fileResult = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {

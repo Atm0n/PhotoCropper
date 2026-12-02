@@ -271,7 +271,7 @@ dotnet run --project src/PhotoCropper.Cli/PhotoCropper.Cli.csproj -- --help
 | `--stage <all\|crop\|restore>` | Pipeline stage to run: `all` detects, crops, restores and exports; `crop` writes lossless PNGs with geometry fixes only (no restoration); `restore` restores existing photo files without detection, keeping their names unless `-p` is given | `all` |
 | `-f, --format <fmt>` | Output file format: `JPEG` or `PNG` | `JPEG` |
 | `-q, --quality <1-100>` | JPEG compression quality | `100` |
-| `-p, --pattern <pat>` | Output naming template (`{project}`, `{scan}`, `{original}`, `{index:03}`, `{year}`, `{date}`, `{total}`) | `{original}_{index}`; with `--project`, `{project}_{scan}_{index:03}` |
+| `-p, --pattern <pat>` | Output naming template (`{project}`, `{type}`, `{scan}`, `{original}`, `{index:03}`, `{year}`, `{date}`, `{total}`) | `{original}_{index}`; with `--project`, `{project}_{type}_{scan}_{index:03}` |
 | `--year <YYYY>` | Vintage photo year taken to embed in EXIF and use in `{year}` | `null` |
 | `--date <YYYY-MM-DD>` | Approximate or exact photo date to embed in EXIF and use in `{date}` | `null` |
 | `--desc <text>` | Photo description written to the metadata | — |

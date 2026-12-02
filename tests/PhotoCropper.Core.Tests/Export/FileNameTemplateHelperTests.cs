@@ -1,4 +1,5 @@
 using PhotoCropper.Core.Export;
+using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Models;
 
 namespace PhotoCropper.Core.Tests.Export;
@@ -20,16 +21,29 @@ public class FileNameTemplateHelperTests
     }
 
     [Theory]
-    [InlineData("scan_0001", 3, "Album 1987", "Album 1987_0001_003.jpg")]
-    [InlineData("import_0012", 1, "Album 1987", "Album 1987_0012_001.jpg")]
+    [InlineData("scan_0001", 3, "Album 1987", PhotoStyle.BlackAndWhite, "Album 1987_1 BW_0001_003.jpg")]
+    [InlineData("scan_0004", 1, "Album 1987", PhotoStyle.Sepia, "Album 1987_2 Sepia_0004_001.jpg")]
+    // Faded colour prints are restored to colour, so they sort with colour.
+    [InlineData("import_0012", 1, "Album 1987", PhotoStyle.FadedColor, "Album 1987_3 Colour_0012_001.jpg")]
+    [InlineData("scan_0002", 2, "Album 1987", PhotoStyle.Color, "Album 1987_3 Colour_0002_002.jpg")]
     // A name without a number keeps the whole name.
-    [InlineData("holiday", 2, "Trip", "Trip_holiday_002.jpg")]
-    // No project (e.g. not exporting from one): the separator left at the start is trimmed.
-    [InlineData("scan_0001", 1, null, "0001_001.jpg")]
-    public void FormatFileNameProjectPatternNamesAfterProjectScanAndPhoto(string original, int index, string? project, string expected)
+    [InlineData("holiday", 2, "Trip", PhotoStyle.Color, "Trip_3 Colour_holiday_002.jpg")]
+    // Unknown type and no project: the separators left over are cleaned up.
+    [InlineData("scan_0001", 1, null, PhotoStyle.Unknown, "0001_001.jpg")]
+    public void FormatFileNameProjectPatternNamesAfterProjectTypeScanAndPhoto(string original, int index, string? project, PhotoStyle style, string expected)
     {
-        FileNameTemplateHelper.FormatFileName(FileNameTemplateHelper.ProjectPattern, original, index, projectName: project)
+        FileNameTemplateHelper.FormatFileName(
+                FileNameTemplateHelper.ProjectPattern,
+                new FileNameParts(original, index) { ProjectName = project, Style = style })
             .ShouldBe(expected);
+    }
+
+    [Fact]
+    public void TypeLabelsShouldSortBlackAndWhiteThenSepiaThenColour()
+    {
+        string[] labels = [.. new[] { PhotoStyle.Color, PhotoStyle.Sepia, PhotoStyle.BlackAndWhite }.Select(FileNameTemplateHelper.TypeLabel)];
+
+        labels.Order(StringComparer.OrdinalIgnoreCase).ShouldBe(["1 BW", "2 Sepia", "3 Colour"]);
     }
 
     [Fact]

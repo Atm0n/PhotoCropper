@@ -126,6 +126,8 @@ internal static class ResourceKeys
     public const string LblRecentProjectDetails = nameof(LblRecentProjectDetails);
     public const string MsgRenamingFinals = nameof(MsgRenamingFinals);
     public const string MsgFinalsRenamed = nameof(MsgFinalsRenamed);
+    public const string MenuPhotoType = nameof(MenuPhotoType);
+    public const string MenuStyleAutomatic = nameof(MenuStyleAutomatic);
     public const string StageFinishToRename = nameof(StageFinishToRename);
     public const string LblArchivePhotoCount = nameof(LblArchivePhotoCount);
     public const string LblArchiveNoPhotos = nameof(LblArchiveNoPhotos);

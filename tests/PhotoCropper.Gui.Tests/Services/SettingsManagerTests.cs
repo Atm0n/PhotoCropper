@@ -35,7 +35,7 @@ public sealed class SettingsManagerTests : IDisposable
         manager.Settings.AutoAdjustOnLowCoverage.ShouldBeTrue();
         manager.Settings.Theme.ShouldBe("Dark");
         manager.Settings.DetectionBoxColor.ShouldBe("SoftWhite");
-        manager.Settings.FileNamePattern.ShouldBe("{project}_{scan}_{index:03}");
+        manager.Settings.FileNamePattern.ShouldBe("{project}_{type}_{scan}_{index:03}");
         manager.Settings.JpegQuality.ShouldBe(100);
         manager.Settings.DefaultYear.ShouldBeNull();
         manager.Settings.DefaultDescription.ShouldBeNull();
@@ -50,7 +50,7 @@ public sealed class SettingsManagerTests : IDisposable
 
     [Theory]
     // Settings from before 3.5 (no flag) with the old default: moved to project names.
-    [InlineData("{ \"FileNamePattern\": \"{original}_{index}\" }", "{project}_{scan}_{index:03}")]
+    [InlineData("{ \"FileNamePattern\": \"{original}_{index}\" }", "{project}_{type}_{scan}_{index:03}")]
     // A pattern the user chose is kept.
     [InlineData("{ \"FileNamePattern\": \"{year}_{index}\" }", "{year}_{index}")]
     // Already upgraded: the old pattern was chosen again on purpose, so it stays.

@@ -345,6 +345,7 @@ public sealed class StageViewModelTests : IDisposable
         AddCroppedPhoto("scan_0001.png");
         using var vm = Finish();
         vm.Refresh();
+        await vm.WhenThumbnailsLoaded(); // the photo's type is found and saved first
         vm.SelectedPhoto = vm.Photos[0];
         await vm.UpdatePreviewAsync(); // learns the photo's full size
         vm.BrushSize = 20;
@@ -596,11 +597,35 @@ public sealed class StageViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FinishStageShouldKeepFoundTypesInTheProjectAndLetTheUserChangeThem()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        using var vm = Finish();
+        vm.Refresh();
+        await vm.WhenThumbnailsLoaded();
+        var row = vm.Photos[0];
+        row.Photo.Style.ShouldNotBe(PhotoStyle.Unknown, "the type found is kept in the project");
+        row.Photo.StyleSetByUser.ShouldBeFalse();
+
+        row.ChooseStyleCommand.Execute(PhotoStyle.Sepia);
+
+        row.Style.ShouldBe(PhotoStyle.Sepia);
+        row.Photo.Style.ShouldBe(PhotoStyle.Sepia);
+        row.Photo.StyleSetByUser.ShouldBeTrue();
+
+        row.ChooseStyleCommand.Execute(null);
+
+        row.Photo.StyleSetByUser.ShouldBeFalse();
+        row.Photo.Style.ShouldNotBe(PhotoStyle.Unknown);
+    }
+
+    [Fact]
     public async Task FinishStageRapidChangesShouldBeSavedOnceAfterTheDelay()
     {
         AddCroppedPhoto("scan_0001.png");
         using var vm = new FinishStageViewModel(_host) { ChangeDebounce = TimeSpan.FromMilliseconds(80), FullQualityDelay = TimeSpan.Zero };
         vm.Refresh();
+        await vm.WhenThumbnailsLoaded(); // the photo's type is found and saved first
         int savesBefore = _host.Saves;
 
         for (int i = 1; i <= 10; i++) vm.Photos[0].Brightness = i; // like dragging a slider

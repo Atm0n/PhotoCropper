@@ -44,6 +44,7 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
         foreach (var old in Photos) old.Thumbnail?.Dispose();
         Photos.Clear();
         _thumbnailLoads.Clear();
+        Volatile.Write(ref _stylesPending, 0);
 
         var workspace = _host.Workspace;
         string? workDir = _host.WorkDirectory;
@@ -61,10 +62,14 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
 
             foreach (var photo in photos)
             {
-                var row = new FinishPhotoViewModel(photo, OnPhotoChanged);
+                // A type found before (or set by hand) is kept in the project: only new photos are looked at.
+                var row = new FinishPhotoViewModel(photo, OnPhotoChanged) { Style = photo.Style };
                 row.MarkChanged += _ => UpdateMarks();
+                row.StyleChosen += OnStyleChosen;
                 Photos.Add(row);
-                _thumbnailLoads.Add(LoadThumbnailAsync(row, photo.Cropped!.GetFullPath(workDir)));
+                bool needsStyle = !row.HasStyle;
+                if (needsStyle) Interlocked.Increment(ref _stylesPending);
+                _thumbnailLoads.Add(LoadThumbnailAsync(row, photo.Cropped!.GetFullPath(workDir), needsStyle));
             }
         }
 
@@ -182,7 +187,8 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
         {
             row.NotifyRecordChanged();
             var old = row.Thumbnail;
-            await LoadThumbnailAsync(row, row.Photo.Cropped!.GetFullPath(workDir));
+            // Turning keeps the colours, so the type stays.
+            await LoadThumbnailAsync(row, row.Photo.Cropped!.GetFullPath(workDir), needsStyle: false);
             if (!ReferenceEquals(old, row.Thumbnail)) old?.Dispose();
         }
         UpdateSummary();
@@ -268,11 +274,57 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
         IsSortingStyles = Photos.Any(p => !p.HasStyle);
     }
 
+    /// <summary>Types found since the last save, to keep in the project once every photo has been looked at.</summary>
+    private bool _stylesFound;
+
+    /// <summary>Photos still being looked at.</summary>
+    private int _stylesPending;
+
     private void OnStyleKnown()
     {
         UpdateStyleFilters();
         if (_styleFilter != null) ShowOnlyFilter();
+        if (_stylesFound && Volatile.Read(ref _stylesPending) == 0)
+        {
+            // File names can have the type ({type}): photos exported before it was known may need renaming.
+            _stylesFound = false;
+            _host.SaveWorkspace();
+            RefreshNames();
+        }
     }
+
+    /// <summary>
+    /// The user set a photo's type (for all marked photos when it is one of them), or asked for it to be found
+    /// automatically again (null).
+    /// </summary>
+    private void OnStyleChosen(FinishPhotoViewModel row, PhotoStyle? style)
+    {
+        var workspace = _host.Workspace;
+        string? workDir = _host.WorkDirectory;
+        if (workspace == null || workDir == null) return;
+
+        List<FinishPhotoViewModel> rows = row.IsMarked ? Marked : [row];
+        foreach (var target in rows)
+        {
+            var chosen = style ?? DetectStyle(workDir, target.Photo);
+            lock (workspace)
+            {
+                target.Photo.Style = chosen;
+                target.Photo.StyleSetByUser = style != null;
+            }
+            target.Style = chosen;
+        }
+
+        _host.SaveWorkspace();
+        UpdateStyleFilters();
+        ShowOnlyFilter();
+        RefreshNames();
+    }
+
+    private static PhotoStyle DetectStyle(string workDir, ProjectPhoto photo) =>
+        photo.Cropped?.GetFullPath(workDir) is { } path && File.Exists(path)
+            ? StyleCache.GetOrAdd((path, File.GetLastWriteTimeUtc(path)), key => PhotoStyleClassifier.ClassifyFile(key.Path))
+            : PhotoPipelineService.DetectStyle(workDir, photo);
 
     /// <summary>A type's name as shown on cards and chips.</summary>
     public static string StyleName(PhotoStyle style) => style switch
@@ -365,7 +417,7 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
     [RelayCommand]
     private Task ExportMarked() => ExportRowsAsync([.. Marked.Where(p => p.IsStale)]);
 
-    private async Task LoadThumbnailAsync(FinishPhotoViewModel row, string path)
+    private async Task LoadThumbnailAsync(FinishPhotoViewModel row, string path, bool needsStyle)
     {
         try
         {
@@ -381,17 +433,30 @@ internal sealed partial class FinishStageViewModel : ObservableObject, IDisposab
             System.Diagnostics.Trace.TraceWarning($"[PhotoCropper] Could not load thumbnail '{path}': {ex.Message}");
         }
 
+        if (!needsStyle) return;
         try
         {
-            row.Style = await Task.Run(() =>
+            var style = await Task.Run(() =>
                 StyleCache.GetOrAdd((path, File.GetLastWriteTimeUtc(path)), key => PhotoStyleClassifier.ClassifyFile(key.Path)),
                 CancellationToken.None);
-            OnStyleKnown();
+            if (_host.Workspace is { } workspace && style != PhotoStyle.Unknown)
+            {
+                lock (workspace)
+                {
+                    if (row.Photo.Style == PhotoStyle.Unknown) row.Photo.Style = style;
+                }
+                _stylesFound = true;
+            }
+            if (!row.HasStyle) row.Style = style;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OpenCvSharp.OpenCVException)
         {
             System.Diagnostics.Trace.TraceWarning($"[PhotoCropper] Could not tell the type of '{path}': {ex.Message}");
         }
+        // A load left over from before a refresh no longer counts.
+        if (!Photos.Contains(row)) return;
+        Interlocked.Decrement(ref _stylesPending);
+        OnStyleKnown();
     }
 
     /// <summary>
