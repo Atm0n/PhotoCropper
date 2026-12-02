@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-02
+
+### Added
+- **Photo counter in the Finish editor**: the toolbar shows which photo is open, e.g. "PHOTO 3 OF 42", next to the previous/next arrows. With a photo type chosen above the grid it counts just the photos of that type, the same ones the arrows and filmstrip step through.
+
 ## [3.3.2] - 2026-11-27
 
 ### Changed
