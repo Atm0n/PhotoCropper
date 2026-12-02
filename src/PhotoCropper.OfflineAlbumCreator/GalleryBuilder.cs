@@ -23,6 +23,14 @@ public static class GalleryBuilder
     private const string TemplateResourcePrefix = "PhotoCropper.OfflineAlbumCreator.gallery-";
     private const string DataPlaceholder = "/*DATA*/null";
 
+    /// <summary>Where each page takes the parts every style shares, and the resource each comes from.</summary>
+    private static readonly (string Placeholder, string Resource)[] SharedParts =
+    [
+        ("/*SHARED_CSS*/", "PhotoCropper.OfflineAlbumCreator.shared.css"),
+        ("<!--VIEWER-->", "PhotoCropper.OfflineAlbumCreator.viewer.html"),
+        ("/*GALLERY_SCRIPT*/", "PhotoCropper.OfflineAlbumCreator.gallery.js")
+    ];
+
     /// <summary>Every page says which style it is, in its head: <c>&lt;meta name="gallery-style" content="album"&gt;</c>.</summary>
     private const string StyleMarker = "<meta name=\"gallery-style\" content=\"";
 
@@ -137,17 +145,33 @@ public static class GalleryBuilder
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
+    /// <summary>
+    /// The page for <paramref name="style"/>, with the parts every style shares (styles, photo viewer, script) put
+    /// in place of their placeholders.
+    /// </summary>
     private static string LoadTemplate(GalleryStyle style)
     {
-        string resource = TemplateResourcePrefix + (style == GalleryStyle.Album ? "album" : "classic") + ".html";
-        using Stream stream = typeof(GalleryBuilder).Assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException($"The gallery template ({resource}) is missing from the program.");
-        using var reader = new StreamReader(stream);
-        string template = reader.ReadToEnd();
+        string template = LoadResource(TemplateResourcePrefix + (style == GalleryStyle.Album ? "album" : "classic") + ".html");
+        foreach ((string placeholder, string resource) in SharedParts)
+        {
+            if (!template.Contains(placeholder, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException($"The gallery template has no {placeholder} placeholder.");
+            }
+            template = template.Replace(placeholder, LoadResource(resource).TrimEnd(), StringComparison.Ordinal);
+        }
         if (!template.Contains(DataPlaceholder, StringComparison.Ordinal))
         {
             throw new InvalidOperationException($"The gallery template has no {DataPlaceholder} placeholder.");
         }
         return template;
+    }
+
+    private static string LoadResource(string resource)
+    {
+        using Stream stream = typeof(GalleryBuilder).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"The gallery template ({resource}) is missing from the program.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 }

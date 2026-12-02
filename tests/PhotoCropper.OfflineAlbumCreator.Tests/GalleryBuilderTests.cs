@@ -161,6 +161,25 @@ public sealed class GalleryBuilderTests : IDisposable
         ReadAlbums(classic.OutputPath).Count.ShouldBe(1, "both styles carry the same album list");
     }
 
+    [Theory]
+    [InlineData(GalleryStyle.Classic)]
+    [InlineData(GalleryStyle.Album)]
+    public void EveryStyleShouldBeOneFileWithTheSharedPartsInIt(GalleryStyle style)
+    {
+        Touch("a.jpg");
+
+        string html = File.ReadAllText(GalleryBuilder.Build(_root, style: style).OutputPath);
+
+        html.ShouldNotContain("/*SHARED_CSS*/");
+        html.ShouldNotContain("<!--VIEWER-->");
+        html.ShouldNotContain("/*GALLERY_SCRIPT*/");
+        html.ShouldContain("@media (max-width:899px)");
+        html.ShouldContain("id=\"lb\"");
+        html.ShouldContain("const LOOK = {");
+        html.ShouldContain("function route()");
+        html.IndexOf("const LOOK = {", StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf("function route()", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void ExistingStyleShouldBeNullWithoutARecognisablePage()
     {
