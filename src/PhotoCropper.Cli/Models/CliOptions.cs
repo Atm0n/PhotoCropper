@@ -24,6 +24,15 @@ internal sealed class CliOptions
 
     /// <summary>--project: a project folder to run the app's RawScans → Cropped → Final pipeline on.</summary>
     public string? ProjectDirectory { get; set; }
+
+    /// <summary>--gallery: a photo folder to write an offline gallery page into (its subfolders become albums).</summary>
+    public string? GalleryDirectory { get; set; }
+
+    /// <summary>--title: the gallery's title (default: the folder's name).</summary>
+    public string? GalleryTitle { get; set; }
+
+    /// <summary>--style: how the gallery page looks; null keeps the style of the page already in the folder (classic for a new one).</summary>
+    public PhotoCropper.OfflineAlbumCreator.Models.GalleryStyle? GalleryStyle { get; set; }
     public string? OutputDirectory { get; set; }
     public string Format { get; set; } = "JPEG";
     public int JpegQuality { get; set; } = 100;

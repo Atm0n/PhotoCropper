@@ -116,6 +116,12 @@ internal static class ResourceKeys
     public const string LblNoRecentProjects = nameof(LblNoRecentProjects);
     public const string TipRemoveRecent = nameof(TipRemoveRecent);
     public const string BtnBackToProject = nameof(BtnBackToProject);
+    public const string LblGalleryFolder = nameof(LblGalleryFolder);
+    public const string MsgGalleryNoPhotos = nameof(MsgGalleryNoPhotos);
+    public const string MsgGallerySummary = nameof(MsgGallerySummary);
+    public const string MsgGalleryUnsupported = nameof(MsgGalleryUnsupported);
+    public const string MsgGalleryCreated = nameof(MsgGalleryCreated);
+    public const string MsgGalleryFailed = nameof(MsgGalleryFailed);
     public const string LblProjectMissing = nameof(LblProjectMissing);
     public const string LblRecentProjectDetails = nameof(LblRecentProjectDetails);
     public const string LblArchivePhotoCount = nameof(LblArchivePhotoCount);

@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<!-- The gallery pages, one per GalleryStyle, and the parts they share, which GalleryBuilder puts into each page
+	     (so a gallery stays one file); "/*DATA*/null" in the script is replaced by the album list. -->
+	<ItemGroup>
+		<EmbeddedResource Include="templates\classic.html" LogicalName="PhotoCropper.OfflineAlbumCreator.gallery-classic.html" />
+		<EmbeddedResource Include="templates\album.html" LogicalName="PhotoCropper.OfflineAlbumCreator.gallery-album.html" />
+		<EmbeddedResource Include="templates\gallery.js" LogicalName="PhotoCropper.OfflineAlbumCreator.gallery.js" />
+		<EmbeddedResource Include="templates\shared.css" LogicalName="PhotoCropper.OfflineAlbumCreator.shared.css" />
+		<EmbeddedResource Include="templates\viewer.html" LogicalName="PhotoCropper.OfflineAlbumCreator.viewer.html" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="PhotoCropper.OfflineAlbumCreator.Tests" />
+	</ItemGroup>
+
+</Project>
