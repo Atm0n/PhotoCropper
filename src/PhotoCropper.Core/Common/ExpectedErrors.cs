@@ -1,6 +1,6 @@
-using System.Runtime.InteropServices;
 using NAPS2.Scan.Exceptions;
 using OpenCvSharp;
+using System.Runtime.InteropServices;
 
 namespace PhotoCropper.Core.Common;
 

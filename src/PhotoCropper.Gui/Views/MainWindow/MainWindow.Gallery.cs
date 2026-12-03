@@ -19,13 +19,11 @@ internal sealed partial class MainWindow
 
     private void DeleteSelectedPhotos()
     {
-        if (isLoading) return;
+        if (_isLoading) return;
         _cropsVm.DeleteSelectedPhotos();
     }
 
-    private Task RotateSelectedPhotosAsync() => isLoading ? Task.CompletedTask : _cropsVm.RotateSelectedPhotosAsync();
-
-    private Task RotateSelectedPhotosCcwAsync() => isLoading ? Task.CompletedTask : _cropsVm.RotateSelectedPhotosCounterClockwiseAsync();
+    private Task RotateSelectedPhotosAsync() => _isLoading ? Task.CompletedTask : _cropsVm.RotateSelectedPhotosAsync();
 
     private void SelectAllGalleryPhotos() => _cropsVm.SelectAllCommand.Execute(null);
 
@@ -81,18 +79,18 @@ internal sealed partial class MainWindow
 
     private Task PerformUndoAsync()
     {
-        if (isLoading || _isNavigating || ScanSessions.Count == 0 || !undoHistory.CanUndo) return Task.CompletedTask;
+        if (_isLoading || _isNavigating || ScanSessions.Count == 0 || !_undoHistory.CanUndo) return Task.CompletedTask;
 
-        var action = undoHistory.Undo(idx => idx >= 0 && idx < ScanSessions.Count ? ScanSessions[idx].Activate() : null);
+        var action = _undoHistory.Undo(idx => idx >= 0 && idx < ScanSessions.Count ? ScanSessions[idx].Activate() : null);
         ApplyUndoRedoAction(action, ResourceKeys.MsgUndo, "Undid {0}.");
         return Task.CompletedTask;
     }
 
     private Task PerformRedoAsync()
     {
-        if (isLoading || _isNavigating || ScanSessions.Count == 0 || !undoHistory.CanRedo) return Task.CompletedTask;
+        if (_isLoading || _isNavigating || ScanSessions.Count == 0 || !_undoHistory.CanRedo) return Task.CompletedTask;
 
-        var action = undoHistory.Redo(idx => idx >= 0 && idx < ScanSessions.Count ? ScanSessions[idx].Activate() : null);
+        var action = _undoHistory.Redo(idx => idx >= 0 && idx < ScanSessions.Count ? ScanSessions[idx].Activate() : null);
         ApplyUndoRedoAction(action, ResourceKeys.MsgRedo, "Redid {0}.");
         return Task.CompletedTask;
     }

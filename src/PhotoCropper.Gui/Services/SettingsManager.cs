@@ -27,6 +27,12 @@ internal sealed class UserSettings
 
     /// <summary>Projects opened recently, newest first (see <see cref="RecentProjects"/>).</summary>
     public IReadOnlyList<string> RecentProjectFolders { get; set; } = [];
+
+    /// <summary>The folder projects were last sent to with "Send to archive".</summary>
+    public string? ArchiveDirectory { get; set; }
+
+    /// <summary>When and where each project was last sent to the archive, by project folder.</summary>
+    public IReadOnlyDictionary<string, ArchiveRecord> ArchivedProjects { get; set; } = new Dictionary<string, ArchiveRecord>();
     public string? SelectedScannerId { get; set; }
     public int ScannerDpi { get; set; } = AppConstants.DefaultScannerDpi;
     public string ScannerPageSize { get; set; } = AppConstants.DefaultScannerPageSize;
@@ -36,6 +42,20 @@ internal sealed class UserSettings
     /// <summary>Darken the scan outside the boxes in Crops, so what will be cropped stands out.</summary>
     public bool DimOutsideBoxes { get; set; }
     public string FileNamePattern { get; set; } = AppConstants.DefaultNamingPattern;
+
+    /// <summary>The settings have been through the 3.5 switch to project file names (see <see cref="UpgradeFileNamePattern"/>).</summary>
+    public bool FileNamePatternUpgraded { get; set; }
+
+    /// <summary>
+    /// Settings from before 3.5 that still have the old default name pattern (never chosen, only inherited) move to
+    /// the project pattern, once: its names don't clash between projects. A pattern chosen later is kept.
+    /// </summary>
+    public void UpgradeFileNamePattern()
+    {
+        if (FileNamePatternUpgraded) return;
+        if (FileNamePattern == AppConstants.LegacyNamingPattern) FileNamePattern = AppConstants.DefaultNamingPattern;
+        FileNamePatternUpgraded = true;
+    }
     public int? DefaultYear { get; set; }
     public string? DefaultDescription { get; set; }
     public bool ApplyYearToAllScans { get; set; } = true;
@@ -46,10 +66,17 @@ internal sealed class UserSettings
     public bool CheckForUpdatesAutomatically { get; set; } = true;
 }
 
+/// <summary>A project's last "Send to archive": the folder its photos were copied to, and when.</summary>
+internal sealed class ArchiveRecord
+{
+    public string Destination { get; set; } = string.Empty;
+    public DateTime ArchivedUtc { get; set; }
+}
+
 internal sealed class SettingsManager
 {
-    private static readonly Lazy<SettingsManager> _instance = new(() => new SettingsManager());
-    public static SettingsManager Instance => _instance.Value;
+    private static readonly Lazy<SettingsManager> LazyInstance = new(() => new SettingsManager());
+    public static SettingsManager Instance => LazyInstance.Value;
 
     private readonly string _settingsDirectory;
     private readonly string _settingsFilePath;
@@ -96,6 +123,7 @@ internal sealed class SettingsManager
                 var loaded = JsonSerializer.Deserialize<UserSettings>(json, _jsonOptions);
                 if (loaded != null)
                 {
+                    loaded.UpgradeFileNamePattern();
                     Settings = loaded;
                     return;
                 }

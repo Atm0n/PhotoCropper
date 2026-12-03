@@ -1,0 +1,12 @@
+/* Shared by every gallery style; GalleryBuilder puts it into each page's styles. */
+/* Narrow screens: the album list becomes a drawer. */
+@media (max-width:899px){
+    #sidebar{position:fixed;top:0;bottom:0;left:0;height:auto;z-index:6;width:min(300px,85vw);transform:translateX(-105%);
+        transition:transform .2s ease;box-shadow:0 0 30px rgba(0,0,0,.35)}
+    body.side-collapsed #sidebar{display:flex}
+    body.drawer-open #sidebar{transform:none}
+    #menuBtn{display:flex}
+    #backdrop{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.45)}
+    body.drawer-open #backdrop{display:block}
+    #sideClose{display:none}
+}

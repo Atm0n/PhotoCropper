@@ -24,10 +24,10 @@ internal sealed partial class MainWindow : Window, IDisposable
         set => _sessionManager.MoveTo(value);
     }
     private IReadOnlyList<ScanSessionItem> ScanSessions => _sessionManager.Sessions;
-    private readonly UndoRedoHistory undoHistory = new();
+    private readonly UndoRedoHistory _undoHistory = new();
     private readonly AppNotificationService _notificationService = new();
-    private bool isLoading;
-    private bool isComparingRaw;
+    private bool _isLoading;
+    private bool _isComparingRaw;
     private readonly CropsStageViewModel _cropsVm;
     private bool _isNavigating => _cropsVm.IsNavigating;
     /// <summary>Cancels the running operation (its token source belongs to the operation, which disposes it).</summary>
@@ -46,18 +46,18 @@ internal sealed partial class MainWindow : Window, IDisposable
         InitializeComponent();
         _notificationService.Initialize(this);
 
-        _cropsVm = new CropsStageViewModel(this, _sessionManager, undoHistory, () => SettingsManager.Instance.Settings, SettingsManager.Instance.Save);
+        _cropsVm = new CropsStageViewModel(this, _sessionManager, _undoHistory, () => SettingsManager.Instance.Settings, SettingsManager.Instance.Save);
         viewCrops.DataContext = _cropsVm;
         viewCrops.Actions = this;
-        _reviewVm = new ReviewViewModel(this, undoHistory);
-        _refineVm = new RefineViewModel(this, undoHistory);
+        _reviewVm = new ReviewViewModel(this, _undoHistory);
+        _refineVm = new RefineViewModel(this, _undoHistory);
         viewReview.DataContext = _reviewVm;
         viewRefine.DataContext = _refineVm;
 
         // Invalidate undo/redo entries for a scan when its engine is deactivated.
         // Re-activating the engine recreates it from scratch (DetectPhotos), so any
         // previously recorded actions targeting that scan would apply to stale state.
-        _sessionManager.SessionDeactivated += scanIndex => undoHistory.InvalidateScan(scanIndex);
+        _sessionManager.SessionDeactivated += scanIndex => _undoHistory.InvalidateScan(scanIndex);
 
         // Register key handlers in Tunnel phase
         AddHandler(KeyDownEvent, Window_KeyDown, RoutingStrategies.Tunnel);
@@ -96,8 +96,8 @@ internal sealed partial class MainWindow : Window, IDisposable
         TimeSpan? timeout = null,
         bool propagateExceptions = false)
     {
-        if (isLoading) return false;
-        isLoading = true;
+        if (_isLoading) return false;
+        _isLoading = true;
         pnlLoadingOverlay.IsVisible = true;
         btnCancelLoading.IsVisible = canCancel;
         btnCancelLoading.IsEnabled = true;
@@ -151,7 +151,7 @@ internal sealed partial class MainWindow : Window, IDisposable
             _cancelActiveOperation = null;
             btnCancelLoading.IsVisible = false;
             pnlLoadingOverlay.IsVisible = false;
-            isLoading = false;
+            _isLoading = false;
             ownedCts?.Dispose();
         }
     }
@@ -205,7 +205,7 @@ internal sealed partial class MainWindow : Window, IDisposable
 
     private async void Window_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (isLoading)
+        if (_isLoading)
         {
             e.Handled = true;
             return;
@@ -316,11 +316,11 @@ internal sealed partial class MainWindow : Window, IDisposable
             return true;
         }
 
-        if (!isLoading && !_isNavigating && ScanSessions.Count > 0 && e.Key == Key.Space)
+        if (!_isLoading && !_isNavigating && ScanSessions.Count > 0 && e.Key == Key.Space)
         {
-            if (!isComparingRaw && _cropsVm.SelectedPhotoIndex >= 0)
+            if (!_isComparingRaw && _cropsVm.SelectedPhotoIndex >= 0)
             {
-                isComparingRaw = true;
+                _isComparingRaw = true;
                 _cropsVm.ShowOriginal(true);
             }
             e.Handled = true;
@@ -370,19 +370,19 @@ internal sealed partial class MainWindow : Window, IDisposable
             switch (e.Key)
             {
                 case Key.Up:
-                    if (isLoading || _isNavigating) { e.Handled = true; return true; }
+                    if (_isLoading || _isNavigating) { e.Handled = true; return true; }
                     e.Handled = true;
                     await NavigateScanAsync(forward: false);
                     return true;
 
                 case Key.Down:
-                    if (isLoading || _isNavigating) { e.Handled = true; return true; }
+                    if (_isLoading || _isNavigating) { e.Handled = true; return true; }
                     e.Handled = true;
                     await NavigateScanAsync(forward: true);
                     return true;
 
                 case Key.Left:
-                    if (!isLoading && !_isNavigating)
+                    if (!_isLoading && !_isNavigating)
                     {
                         FocusManager?.Focus(null);
                         _cropsVm.PreviousPhotoCommand.Execute(null);
@@ -391,7 +391,7 @@ internal sealed partial class MainWindow : Window, IDisposable
                     return true;
 
                 case Key.Right:
-                    if (!isLoading && !_isNavigating)
+                    if (!_isLoading && !_isNavigating)
                     {
                         FocusManager?.Focus(null);
                         _cropsVm.NextPhotoCommand.Execute(null);
@@ -424,10 +424,10 @@ internal sealed partial class MainWindow : Window, IDisposable
             return;
         }
 
-        if (isComparingRaw && e.Key == Key.Space)
+        if (_isComparingRaw && e.Key == Key.Space)
         {
-            isComparingRaw = false;
-            if (!isLoading && !_isNavigating && ScanSessions.Count > 0)
+            _isComparingRaw = false;
+            if (!_isLoading && !_isNavigating && ScanSessions.Count > 0)
             {
                 _cropsVm.ShowOriginal(false);
             }
@@ -476,7 +476,7 @@ internal sealed partial class MainWindow : Window, IDisposable
         if (_disposed) return;
         _disposed = true;
         _scannerService.Dispose();
-        undoHistory.Dispose();
+        _undoHistory.Dispose();
         _sessionManager.Dispose();
         PhotoCropper.Core.Extraction.FaceOrientationService.ReleaseCachedDetectors();
         _finishStageVm?.Dispose();

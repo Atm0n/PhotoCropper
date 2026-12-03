@@ -18,7 +18,7 @@ internal sealed partial class MainWindow
     /// <summary>Puts the detection settings back to their defaults and detects the open scan again with them.</summary>
     private async void BtnResetDefaults_Click(object? sender, RoutedEventArgs e)
     {
-        if (isLoading) return;
+        if (_isLoading) return;
         SettingsManager.Instance.ResetDetectionDefaults();
         _cropsVm.LoadFromSettings();
         await _cropsVm.ReprocessAsync();

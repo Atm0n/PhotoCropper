@@ -1,13 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Export;
 using PhotoCropper.Core.IO;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.Services;
 using PhotoCropper.Gui.ViewModels;
 using System.Diagnostics;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui;
 
@@ -40,7 +40,7 @@ internal sealed partial class MainWindow : IStageHost, ICropsStageHost, IRefineH
     /// </summary>
     private async Task SetStageAsync(AppStage target)
     {
-        if (isLoading) return;
+        if (_isLoading) return;
 
         if (target == AppStage.Finish && !await SaveCropsAsync())
         {
@@ -201,7 +201,7 @@ internal sealed partial class MainWindow : IStageHost, ICropsStageHost, IRefineH
 
     // ---- ICropsStageHost ----
 
-    bool ICropsStageHost.IsBusy => isLoading;
+    bool ICropsStageHost.IsBusy => _isLoading;
 
     Task<bool> ICropsStageHost.RunBusyAsync(string message, Func<CancellationToken, Task> work) => ExecuteWithLoadingAsync(message, work);
 

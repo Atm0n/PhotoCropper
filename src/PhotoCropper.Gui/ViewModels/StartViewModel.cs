@@ -28,6 +28,11 @@ internal interface IStartHost
     Task<bool> OpenProjectAsync(string folder, bool restoreOnly);
 
     void ForgetRecentProject(string folder);
+
+    /// <summary>Opens the offline gallery window over the start screen (no project is involved); returns when it closes.</summary>
+    Task ShowOfflineGalleryAsync();
+    /// <summary>Opens "Send to archive", to copy the finished photos of any projects into the archive folder.</summary>
+    Task ShowArchiveForProjectsAsync();
 }
 
 /// <summary>One project in the start screen's recent list.</summary>
@@ -253,6 +258,12 @@ internal sealed partial class StartViewModel(IStartHost host) : ObservableObject
         Recent.Remove(item);
         OnPropertyChanged(nameof(HasRecent));
     }
+
+    /// <summary>Turns a photo folder into an offline gallery, in its own window: apart from projects, so the start screen stays as it is.</summary>
+    [RelayCommand]
+    private Task OfflineGallery() => host.ShowOfflineGalleryAsync();
+    [RelayCommand]
+    private Task SendToArchive() => host.ShowArchiveForProjectsAsync();
 
     /// <summary>Leaves the screen for the project that is already open.</summary>
     [RelayCommand]

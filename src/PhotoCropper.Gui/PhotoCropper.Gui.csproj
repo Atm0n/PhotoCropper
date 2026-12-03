@@ -28,5 +28,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PhotoCropper.Core\PhotoCropper.Core.csproj" />
+    <ProjectReference Include="..\PhotoCropper.OfflineAlbumCreator\PhotoCropper.OfflineAlbumCreator.csproj" />
   </ItemGroup>
 </Project>

@@ -35,7 +35,7 @@ public sealed class SettingsManagerTests : IDisposable
         manager.Settings.AutoAdjustOnLowCoverage.ShouldBeTrue();
         manager.Settings.Theme.ShouldBe("Dark");
         manager.Settings.DetectionBoxColor.ShouldBe("SoftWhite");
-        manager.Settings.FileNamePattern.ShouldBe("{original}_{index}");
+        manager.Settings.FileNamePattern.ShouldBe("{project}_{type}_{scan}_{index:03}");
         manager.Settings.JpegQuality.ShouldBe(100);
         manager.Settings.DefaultYear.ShouldBeNull();
         manager.Settings.DefaultDescription.ShouldBeNull();
@@ -46,6 +46,48 @@ public sealed class SettingsManagerTests : IDisposable
         manager.Settings.CheckForUpdatesAutomatically.ShouldBeTrue();
         manager.Settings.LastUpdateCheckUtc.ShouldBeNull();
         manager.Settings.ScannerPageSize.ShouldBe("Auto");
+    }
+
+    [Theory]
+    // Settings from before 3.5 (no flag) with the old default: moved to project names.
+    [InlineData("{ \"FileNamePattern\": \"{original}_{index}\" }", "{project}_{type}_{scan}_{index:03}")]
+    // A pattern the user chose is kept.
+    [InlineData("{ \"FileNamePattern\": \"{year}_{index}\" }", "{year}_{index}")]
+    // Already upgraded: the old pattern was chosen again on purpose, so it stays.
+    [InlineData("{ \"FileNamePattern\": \"{original}_{index}\", \"FileNamePatternUpgraded\": true }", "{original}_{index}")]
+    public void LoadShouldMoveOnlyTheInheritedOldNamePatternToProjectNames(string json, string expected)
+    {
+        File.WriteAllText(_settingsPath, json);
+        var manager = new SettingsManager(_settingsPath);
+
+        manager.Load();
+
+        manager.Settings.FileNamePattern.ShouldBe(expected);
+        manager.Settings.FileNamePatternUpgraded.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ArchiveSettingsShouldSurviveSaveAndLoad()
+    {
+        var manager = new SettingsManager(_settingsPath);
+        manager.Load();
+        manager.Settings.ArchiveDirectory.ShouldBeNull();
+        manager.Settings.ArchivedProjects.ShouldBeEmpty();
+
+        var when = new DateTime(2026, 11, 30, 18, 5, 0, DateTimeKind.Utc);
+        manager.Settings.ArchiveDirectory = @"D:\Archive";
+        manager.Settings.ArchivedProjects = new Dictionary<string, ArchiveRecord>
+        {
+            [@"C:\Projects\Album 1987"] = new() { Destination = @"D:\Archive\Album 1987", ArchivedUtc = when }
+        };
+        manager.Save();
+
+        var reloaded = new SettingsManager(_settingsPath);
+        reloaded.Load();
+        reloaded.Settings.ArchiveDirectory.ShouldBe(@"D:\Archive");
+        var record = reloaded.Settings.ArchivedProjects[@"C:\Projects\Album 1987"];
+        record.Destination.ShouldBe(@"D:\Archive\Album 1987");
+        record.ArchivedUtc.ShouldBe(when);
     }
 
     [Fact]

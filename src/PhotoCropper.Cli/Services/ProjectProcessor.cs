@@ -1,12 +1,13 @@
 using PhotoCropper.Cli.Models;
 using PhotoCropper.Core;
+using PhotoCropper.Core.Common;
+using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
 using Spectre.Console;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Cli.Services;
 
@@ -92,14 +93,18 @@ internal static class ProjectProcessor
         {
             List<ProjectPhoto> photos;
             lock (session) photos = [.. session.Photos];
-            finals = PhotoPipelineService.RenderStaleFinals(workDir, session, photos, new FinalRenderOptions
+            var renderOptions = new FinalRenderOptions
             {
                 Format = options.Format,
                 JpegQuality = options.JpegQuality,
-                FileNamePattern = options.FileNamePattern,
+                // Unless --pattern is given, the project pattern: names that stay unique across projects.
+                FileNamePattern = options.FileNamePatternSpecified ? options.FileNamePattern : FileNameTemplateHelper.ProjectPattern,
                 DefaultMetadata = BatchProcessor.CreateExportMetadata(options),
                 OutputDirectory = options.OutputDirectory
-            });
+            };
+            // Photos exported under an older pattern (or project name) take the current one first.
+            PhotoPipelineService.RenameFinals(workDir, session, renderOptions);
+            finals = PhotoPipelineService.RenderStaleFinals(workDir, session, photos, renderOptions);
         }
 
         ProjectWorkspaceService.SaveSession(workDir, session);

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-02
+
+### Added
+- **Offline photo gallery in the app**: the start screen has a fourth card, **Create offline gallery**. It opens its own window, apart from projects: choose a photo folder, check the title (the folder's name by default) and how many albums and photos it holds, then create `gallery.html` in it. When it's done, buttons open the gallery or the folder. The Help window describes it.
+- **Gallery albums nest and adapt**: subfolders appear inside their parent album and can be expanded or collapsed. Card size follows how many albums there are (big cards for a few, smaller ones for many), and a switch shows the albums as covers or as a compact list. Inside an album there is a breadcrumb trail and a collapsible album sidebar, which becomes a slide-in menu on phones. A theme menu (Automatic, Light, Dark) follows the computer's setting by default. The page remembers these choices.
+- **Gallery look: Classic or Photo album**: when creating a gallery (the window's Look choice, or `--style classic|album` in the CLI) you can pick the classic look or a photo-album look, where albums are cloth-bound covers with their first photo mounted on them and the name in a book typeface, and photos are white-bordered prints on an album page. Classic is the default; creating a gallery again keeps the look it already has.
+- **Offline photo gallery (CLI)**: `PhotoCropperCli --gallery <folder> [--title "..."]` writes a `gallery.html` into a photo folder, where every folder with photos becomes an album. Share the whole folder (zip, USB stick) and anyone can open `gallery.html` in a browser, on a computer or phone, with no internet or install. It shows album cards, a photo grid, and a full-screen viewer with arrows, keyboard and swipe. Run it again after adding or removing photos. HEIC, TIFF and RAW files, which browsers can't show, are listed and left out.
+- **Send to archive**: copies a project's finished photos (its Final folder) into your archive folder, in a folder named after the project. Use **Send to archive…** in Finish for the open project, which exports any photos not exported yet first. Or use **Send to archive…** on the start screen for many projects at once: **Add projects from a folder…** lists every project in a folder, and **Not archived yet** ticks the ones still to send.
+  - The archive folder is remembered, and each project shows when it was last archived.
+  - If the archive already has that project's folder, you choose each time: update it (copy new and changed photos, deleting nothing), make a new folder ("Name (2)"), or skip the project, optionally for all remaining projects.
+  - Projects are only read, never changed.
+
+### Changed
+- **Find Photo is about a quarter faster** (median click 228 → 168 ms on a 58-scan album). It finds exactly the same boxes as before.
+- **Photo names no longer clash between projects, and sort by type**: finished photos are now named after their project, type, scan and photo number, e.g. `Album 1987_1 BW_0001_003.jpg` instead of `scan_0001_1.jpg` in every project. Photos from several projects can go in one folder, and in Explorer or the offline gallery (both sort by name) they come black and white first (`1 BW`), then sepia (`2 Sepia`), then colour (`3 Colour`, faded colour prints included), each group in scan order. The new `{project}`, `{type}` and `{scan}` tokens are in Export settings, and the new pattern is the first preset.
+  - Each photo's type is found automatically, as the Finish filters already did, and is now kept in the project. If it's wrong, right-click the photo in Finish → **Photo type** (with photos marked, it changes all of them); **Automatic** goes back to the detected type.
+  - If your settings still have the old default `{original}_{index}`, they switch to the new pattern once. A pattern you chose yourself is kept.
+  - Already exported photos are renamed to the current pattern on the next **Export** in Finish (Finish shows how many are "to rename"); they are not rendered again. Photos you edited in Final are left alone.
+  - CLI: `--project` uses the new pattern unless `--pattern` is given, and renames earlier exports the same way.
+
 ## [3.4.0] - 2026-12-02
 
 ### Added

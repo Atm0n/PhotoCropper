@@ -177,6 +177,19 @@ public sealed class StartViewModelTests : IDisposable
         list.Count.ShouldBe(RecentProjects.MaxCount);
     }
 
+    [Fact]
+    public async Task OfflineGalleryShouldOpenItsWindowAndLeaveTheStartScreenAsItIs()
+    {
+        var vm = new StartViewModel(_host);
+        vm.Open();
+
+        await vm.OfflineGalleryCommand.ExecuteAsync(null);
+
+        _host.GalleriesShown.ShouldBe(1);
+        _host.Opened.ShouldBeEmpty("a gallery has nothing to do with projects");
+        vm.IsOpen.ShouldBeTrue();
+    }
+
     public void Dispose()
     {
         try
@@ -207,5 +220,16 @@ public sealed class StartViewModelTests : IDisposable
         }
 
         public void ForgetRecentProject(string folder) => Forgotten.Add(folder);
+
+        public int GalleriesShown { get; private set; }
+
+        public Task ShowOfflineGalleryAsync()
+        {
+            GalleriesShown++;
+            return Task.CompletedTask;
+        }
+        public int ArchiveOpened { get; private set; }
+
+        public Task ShowArchiveForProjectsAsync() { ArchiveOpened++; return Task.CompletedTask; }
     }
 }

@@ -1,9 +1,9 @@
-using System.ComponentModel;
 using NAPS2.Scan.Exceptions;
 using OpenCvSharp;
 using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Scanning;
+using System.ComponentModel;
 
 namespace PhotoCropper.Core.Tests.Common;
 

@@ -1,7 +1,7 @@
 using Avalonia.Interactivity;
+using PhotoCropper.Core.Common;
 using PhotoCropper.Core.Workspace;
 using PhotoCropper.Gui.ViewModels;
-using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Gui;
 
@@ -14,7 +14,7 @@ internal sealed partial class MainWindow : IReviewHost
 
     private Task OpenReviewModeAsync()
     {
-        if (isLoading || _isNavigating || ScanSessions.Count == 0) return Task.CompletedTask;
+        if (_isLoading || _isNavigating || ScanSessions.Count == 0) return Task.CompletedTask;
         _reviewVm.Open(Math.Max(0, SelectedPhotoNumber));
         return Task.CompletedTask;
     }

@@ -1,7 +1,7 @@
-using OpenCvSharp;
 using NAPS2.Images;
 using NAPS2.Images.Skia;
 using NAPS2.Scan;
+using OpenCvSharp;
 using PhotoCropper.Core.Common;
 
 namespace PhotoCropper.Core.Scanning;

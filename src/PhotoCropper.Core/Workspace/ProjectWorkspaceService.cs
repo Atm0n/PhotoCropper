@@ -30,6 +30,13 @@ public static partial class ProjectWorkspaceService
         Directory.CreateDirectory(GetFinalDirectory(workDirectory));
     }
 
+    /// <summary>The project's name: its folder's name ("Album 1987").</summary>
+    public static string GetProjectName(string workDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
+        return Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(workDirectory)));
+    }
+
     public static string GetFinalDirectory(string workDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
@@ -252,6 +259,27 @@ public static partial class ProjectWorkspaceService
         }
 
         return session;
+    }
+
+    /// <summary>
+    /// Reads a project's session without migrating or saving it, for a look at a project that isn't open (it may
+    /// be open in another window). Null when there is no readable session.
+    /// </summary>
+    public static WorkspaceSessionState? PeekSession(string workDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(workDirectory);
+
+        string sessionPath = GetSessionFilePath(workDirectory);
+        if (!File.Exists(sessionPath)) return null;
+        try
+        {
+            using var stream = new FileStream(sessionPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return JsonSerializer.Deserialize<WorkspaceSessionState>(stream, JsonOptions);
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     public static bool HasRecoverableSession(string workDirectory)

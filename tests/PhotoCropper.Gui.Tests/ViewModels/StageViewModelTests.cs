@@ -1,4 +1,5 @@
 using OpenCvSharp;
+using PhotoCropper.Core.Export;
 using PhotoCropper.Core.Extraction;
 using PhotoCropper.Core.Models;
 using PhotoCropper.Core.Workspace;
@@ -98,6 +99,34 @@ public sealed class StageViewModelTests : IDisposable
         vm.ExportCommand.CanExecute(null).ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task FinishStageSendToArchiveShouldExportWhatIsNotExportedThenOpenTheArchiveWindow()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        using var vm = Finish();
+        vm.Refresh();
+
+        await vm.SendToArchiveCommand.ExecuteAsync(null);
+
+        // The archive gets the Final folder, so it is brought up to date first.
+        vm.Photos[0].IsStale.ShouldBeFalse();
+        File.Exists(vm.Photos[0].Photo.Final!.GetFullPath(_workDir)).ShouldBeTrue();
+        _host.Archived.ShouldBe([_workDir]);
+    }
+
+    [Fact]
+    public async Task FinishStageSendToArchiveWithEverythingExportedShouldNotExportAgain()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        using var vm = Finish();
+        vm.Refresh();
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        await vm.SendToArchiveCommand.ExecuteAsync(null);
+
+        _host.Notified.Count.ShouldBe(1);
+        _host.Archived.ShouldBe([_workDir]);
+    }
     /// <summary>A Finish view-model that commits changes and renders previews immediately (no timers in tests).</summary>
     private FinishStageViewModel Finish(FakeHost? host = null) =>
         new(host ?? _host) { ChangeDebounce = TimeSpan.Zero, FullQualityDelay = TimeSpan.Zero };
@@ -317,6 +346,7 @@ public sealed class StageViewModelTests : IDisposable
         AddCroppedPhoto("scan_0001.png");
         using var vm = Finish();
         vm.Refresh();
+        await vm.WhenThumbnailsLoaded(); // the photo's type is found and saved first
         vm.SelectedPhoto = vm.Photos[0];
         await vm.UpdatePreviewAsync(); // learns the photo's full size
         vm.BrushSize = 20;
@@ -568,11 +598,84 @@ public sealed class StageViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task FinishStageShouldKeepFoundTypesInTheProjectAndLetTheUserChangeThem()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        using var vm = Finish();
+        vm.Refresh();
+        await vm.WhenThumbnailsLoaded();
+        var row = vm.Photos[0];
+        row.Photo.Style.ShouldNotBe(PhotoStyle.Unknown, "the type found is kept in the project");
+        row.Photo.StyleSetByUser.ShouldBeFalse();
+
+        row.ChooseStyleCommand.Execute(PhotoStyle.Sepia);
+
+        row.Style.ShouldBe(PhotoStyle.Sepia);
+        row.Photo.Style.ShouldBe(PhotoStyle.Sepia);
+        row.Photo.StyleSetByUser.ShouldBeTrue();
+
+        row.ChooseStyleCommand.Execute(null);
+
+        row.Photo.StyleSetByUser.ShouldBeFalse();
+        row.Photo.Style.ShouldNotBe(PhotoStyle.Unknown);
+    }
+
+    [Fact]
+    public async Task FinishStageExportShouldRenamePhotosExportedUnderAnOlderPattern()
+    {
+        var photo = AddCroppedPhoto("scan_0001.png");
+        PhotoPipelineService.RenderFinals(_workDir, _host.Workspace!, [photo], new FinalRenderOptions { FileNamePattern = "{original}_{index}" }, onFailure: null);
+        Path.GetFileName(photo.Final!.GetFullPath(_workDir)).ShouldBe("scan_0001_1.jpg");
+        using var vm = Finish();
+        vm.Refresh();
+        await vm.WhenThumbnailsLoaded();
+
+        // Nothing to export, but a name to fix: Finish says so and Export is there for it.
+        vm.Photos[0].IsStale.ShouldBeFalse();
+        vm.Summary.ShouldContain("1 to rename");
+        vm.ExportCommand.CanExecute(null).ShouldBeTrue();
+
+        await vm.ExportCommand.ExecuteAsync(null);
+
+        string name = Path.GetFileName(photo.Final!.GetFullPath(_workDir));
+        name.ShouldBe($"{ProjectWorkspaceService.GetProjectName(_workDir)}_{FileNameTemplateHelper.TypeLabel(photo.Style)}_0001_001.jpg");
+        Directory.GetFiles(ProjectWorkspaceService.GetFinalDirectory(_workDir)).Select(Path.GetFileName).ShouldBe([name]);
+        vm.Summary.ShouldNotContain("to rename");
+        vm.ExportCommand.CanExecute(null).ShouldBeFalse();
+        _host.Notified.ShouldBeEmpty("renaming alone is quick: no notification");
+    }
+
+    [Fact]
+    public async Task FinishStageChoosingATypeOnAMarkedPhotoShouldSetItForEveryMarkedPhoto()
+    {
+        AddCroppedPhoto("scan_0001.png");
+        AddCroppedPhoto("scan_0002.png");
+        AddCroppedPhoto("scan_0003.png");
+        using var vm = Finish();
+        vm.Refresh();
+        await vm.WhenThumbnailsLoaded();
+        vm.Photos[0].IsMarked = true;
+        vm.Photos[2].IsMarked = true;
+
+        vm.Photos[0].ChooseStyleCommand.Execute(PhotoStyle.BlackAndWhite);
+
+        vm.Photos.Select(p => p.Photo.StyleSetByUser).ShouldBe([true, false, true]);
+        vm.Photos[0].Photo.Style.ShouldBe(PhotoStyle.BlackAndWhite);
+        vm.Photos[2].Photo.Style.ShouldBe(PhotoStyle.BlackAndWhite);
+        vm.Photos[1].Photo.Style.ShouldNotBe(PhotoStyle.BlackAndWhite, "an unmarked photo keeps its own type");
+
+        // On an unmarked photo it is for that photo only.
+        vm.Photos[1].ChooseStyleCommand.Execute(PhotoStyle.Color);
+        vm.Photos.Select(p => p.Photo.Style).ShouldBe([PhotoStyle.BlackAndWhite, PhotoStyle.Color, PhotoStyle.BlackAndWhite]);
+    }
+
+    [Fact]
     public async Task FinishStageRapidChangesShouldBeSavedOnceAfterTheDelay()
     {
         AddCroppedPhoto("scan_0001.png");
         using var vm = new FinishStageViewModel(_host) { ChangeDebounce = TimeSpan.FromMilliseconds(80), FullQualityDelay = TimeSpan.Zero };
         vm.Refresh();
+        await vm.WhenThumbnailsLoaded(); // the photo's type is found and saved first
         int savesBefore = _host.Saves;
 
         for (int i = 1; i <= 10; i++) vm.Photos[0].Brightness = i; // like dragging a slider
@@ -860,5 +963,7 @@ public sealed class StageViewModelTests : IDisposable
         public List<(string Message, bool Succeeded)> Notified { get; } = [];
         public void NotifyExportCompleted(string message, bool succeeded) => Notified.Add((message, succeeded));
         public void OpenFolder(string path) { }
+        public List<string> Archived { get; } = [];
+        public Task ShowArchiveAsync(string projectFolder) { Archived.Add(projectFolder); return Task.CompletedTask; }
     }
 }
