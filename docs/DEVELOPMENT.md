@@ -78,17 +78,16 @@ The build enforces them; a warning fails it.
 
 ## Releases
 
-1. On `developer`, set `<Version>` in [`Directory.Build.props`](../Directory.Build.props) and move the changelog's
-   `[Unreleased]` entries under the new version.
+1. On `developer`, set `<Version>` in [`Directory.Build.props`](../Directory.Build.props), move the changelog's
+   `[Unreleased]` entries under the new version, and update the version in the README's
+   [download links](../README.md#download) (they point at the release's files by name).
 2. Merge `developer` into `main`, and tag the merge `vX.Y.Z`.
 3. Pushing the tag runs the [release pipeline](../.github/workflows/release.yml):
    - the CI tests, on Windows and Linux;
    - self-contained single-file builds of the app and the CLI for `win-x64` and `linux-x64`, packaged as `.zip`
      archives, the Windows installer, the `.deb` and the AppImage;
    - smoke tests that install each package on a clean machine and run it on generated sample scans;
-   - the GitHub release with all the files. The installers are also uploaded without the version in their name
-     (`PhotoCropper-Windows-Setup.exe`, `PhotoCropper-x86_64.AppImage`, `PhotoCropper-linux-x64.deb`), which is
-     what the README's download links point to through `releases/latest/download/`.
+   - the GitHub release with all the files.
 
 The pipeline can also be run by hand (Actions → Release Pipeline → Run workflow): it builds, packages and
 smoke-tests without publishing anything.

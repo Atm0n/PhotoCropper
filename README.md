@@ -14,12 +14,15 @@ its own file. Everything runs on your computer: no account, no uploads.
 
 ## Download
 
+Latest version: **3.5.0** ([what's new](CHANGELOG.md#350---2026-12-02))
+
 | | Download | Notes |
 |---|---|---|
-| **Windows** | [**PhotoCropper-Windows-Setup.exe**](https://github.com/Atm0n/PhotoCropper/releases/latest/download/PhotoCropper-Windows-Setup.exe) | Installer for 64-bit Windows. Adds Start menu shortcuts, and optionally the command line to `PATH`. |
-| **Linux** | [**PhotoCropper-x86_64.AppImage**](https://github.com/Atm0n/PhotoCropper/releases/latest/download/PhotoCropper-x86_64.AppImage) | Runs on most distributions: `chmod +x` it, then open it. |
-| **Debian / Ubuntu** | [**PhotoCropper-linux-x64.deb**](https://github.com/Atm0n/PhotoCropper/releases/latest/download/PhotoCropper-linux-x64.deb) | `sudo apt install ./PhotoCropper-linux-x64.deb`. Adds a menu entry and the `photocropper` command. |
-| **Portable & CLI** | [All files of the latest release](https://github.com/Atm0n/PhotoCropper/releases/latest) | `.zip` builds of the app and the command line for Windows and Linux: unzip and run, nothing installed. |
+| **Windows** | [**Installer** (.exe)](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-Windows-Setup.exe) | For 64-bit Windows. Adds Start menu shortcuts, and optionally the command line to `PATH`. |
+| | [Portable app (.zip)](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-GUI-Windows.zip) · [Command line (.zip)](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-CLI-Windows.zip) | Unzip and run, nothing installed. |
+| **Linux** | [**AppImage**](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-x86_64.AppImage) | Runs on most distributions: `chmod +x` it, then open it. |
+| **Debian / Ubuntu** | [**.deb package**](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-linux-x64.deb) | `sudo apt install ./PhotoCropper-3.5.0-linux-x64.deb`. Adds a menu entry and the `photocropper` and `photocropper-cli` commands. |
+| | [Portable app (.zip)](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-GUI-Linux.zip) · [Command line (.zip)](https://github.com/Atm0n/PhotoCropper/releases/download/v3.5.0/PhotoCropper-3.5.0-CLI-Linux.zip) | Unzip and run, nothing installed. |
 
 Nothing else to install: the .NET runtime is included. The app checks for new versions and tells you when there
 is one. Past versions are on the [releases page](https://github.com/Atm0n/PhotoCropper/releases), and what changed
