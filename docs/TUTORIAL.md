@@ -18,6 +18,13 @@ Everything is saved as you go. There is no Save button.
 
 > The sample photos in this tutorial are public domain; see [image credits](images/CREDITS.md).
 
+**Not installed yet?** Get the installer for Windows or Linux from the [download links](../README.md#download).
+
+**Contents:** [1. Start a project](#1-start-a-project) · [2. Scan the pages](#2-scan-the-pages) ·
+[3. Check the crops](#3-check-the-crops) · [4. Restore and finish](#4-restore-and-finish) ·
+[5. Send to the archive](#5-send-to-the-archive) · [6. Share an offline gallery](#6-share-an-offline-gallery) ·
+[Tips](#tips) · [Keyboard shortcuts](#keyboard-shortcuts)
+
 ---
 
 ## 1. Start a project
@@ -230,4 +237,33 @@ Choose its title and its look (**Classic** or **Photo album**). If you add or re
 - **Leave a gap between photos** on the scanner bed when you can; touching photos are harder to separate.
 - **Close the lid** or put a sheet of plain paper behind loose prints so the background is even.
 - **Back up `RawScans/`**: everything else can be made again from it.
-- Press `F1` in the app for the full help and every keyboard shortcut.
+- Have many albums to do at once, or scans already on disk? The [command line](CLI.md) crops and restores whole
+  folders unattended, and can add them to a project you then check in the app.
+- Press `F1` in the app for the full help.
+
+## Keyboard shortcuts
+
+Every action has a button; these keys are shortcuts for the frequent ones.
+
+| Where | Key | Does |
+|---|---|---|
+| Anywhere | `F1` | Help |
+| | `F5` | Scan a page |
+| | `Ctrl+Z` / `Ctrl+Y` | Undo / redo the last photo edit (delete, rotate, box edit, drawn box, refine) |
+| | `Esc` | Close the dialog, overlay or mode |
+| Crops | `↑` / `↓` | Previous / next scan |
+| | `←` / `→` | Previous / next photo of the scan |
+| | `R` | Rotate the selected photo(s) 90° clockwise |
+| | `Delete` | Delete the selected photo(s) |
+| | `Space` (hold) | Compare with the photo before orientation fixes |
+| | `Ctrl+A` | Select all photos |
+| | `Ctrl` + mouse wheel | Zoom the scan around the pointer |
+| Review Photos | `→`, `Space` or mouse wheel / `←` | Next / previous photo |
+| | `R` | Rotate 90° clockwise |
+| | `Delete` | Delete the photo |
+| | `Esc` or double-click | Back to Crops, on this photo's scan |
+| Refine Edges | `Enter` / `Esc` | Accept / cancel the new crop |
+| Finish editor | `←` / `→` | Previous / next photo |
+| | `R` | Rotate 90° clockwise |
+| | `Space` (hold) | Show the original |
+| | `Esc` | Back to the photo grid |

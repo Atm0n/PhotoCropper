@@ -89,6 +89,7 @@ public sealed class StageViewModelTests : IDisposable
         using var vm = Finish();
         vm.Refresh();
         await vm.ExportCommand.ExecuteAsync(null);
+        await vm.WhenThumbnailsLoaded(); // the photo's type is found and saved first
         int savesBefore = _host.Saves;
 
         vm.Photos[0].RestoreColors = true;

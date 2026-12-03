@@ -24,8 +24,9 @@ Where things go:
   -r, --recursive         Include subfolders of input folders
   -f, --format <fmt>      JPEG (default) or PNG
   -q, --quality <1-100>   JPEG quality (default: 100)
-  -p, --pattern <pat>     File names (default: '{original}_{index}'); tokens: {original}, {index},
-                          {index:02}, {year}, {date}, {total}
+  -p, --pattern <pat>     File names (default: '{original}_{index}'; with --project,
+                          '{project}_{type}_{scan}_{index:03}'); tokens: {project}, {type}, {scan},
+                          {original}, {index}, {index:02}, {index:03}, {year}, {date}, {total}
 
 Finding photos:
   -s, --sensitivity <0-100>  Detection sensitivity (default: 50)
@@ -70,4 +71,4 @@ still work.
 Acknowledgements & Licenses:
   PhotoCropper is licensed under GNU General Public License v3.0.
   AI Face Detection uses YuNet (face_detection_yunet_2023mar.onnx)
-  developed by Shiqi Yu & OpenCV Zoo (Apache License 2.0).
+  developed by Shiqi Yu & OpenCV Zoo (MIT License).

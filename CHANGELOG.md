@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Direct download links**: the README starts with a link to each download of the latest version (Windows installer, AppImage, .deb, portable zips). The documentation is reorganised: a shorter README, and separate pages for the [command line](docs/CLI.md), the [architecture](docs/ARCHITECTURE.md) (brought up to date) and [development](docs/DEVELOPMENT.md); keyboard shortcuts moved to the [tutorial](docs/TUTORIAL.md#keyboard-shortcuts).
+- The command line's `--help` lists the `{project}`, `{type}` and `{scan}` file name tokens.
+
 ## [3.5.0] - 2026-12-02
 
 ### Added
