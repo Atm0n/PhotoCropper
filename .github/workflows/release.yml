@@ -262,4 +262,13 @@ jobs:
         run: |
           shopt -s globstar nullglob
           files=(release-artifacts/**/*.{zip,exe,deb,AppImage})
+          # The installers also go up without the version in their name, so the README's download links
+          # (releases/latest/download/PhotoCropper-Windows-Setup.exe ...) always fetch the newest release.
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p latest
+          for f in release-artifacts/**/*.{exe,deb,AppImage}; do
+            name=$(basename "$f")
+            cp "$f" "latest/${name/-$version/}"
+            files+=("latest/${name/-$version/}")
+          done
           gh release create "$GITHUB_REF_NAME" "${files[@]}" --generate-notes
